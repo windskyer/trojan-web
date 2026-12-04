@@ -13,6 +13,8 @@ const persistToLocalStorage = (key, value) => {
 
 export const useUserStore = defineStore('user', () => {
     const token = ref(localStorage.getItem('token') || '')
+    const authenticated = ref(false)
+    let loginPromise = null
     const isAdmin = ref(false) // 初始状态为非管理员
 
     /**
@@ -20,6 +22,11 @@ export const useUserStore = defineStore('user', () => {
      * @param {string} newToken - 新的 token 值
      */
     function setToken(newToken) {
+        if (token.value !== newToken) {
+            authenticated.value = false
+            isAdmin.value = false
+            loginPromise = null
+        }
         token.value = newToken
         persistToLocalStorage('token', newToken)
     }
@@ -35,20 +42,25 @@ export const useUserStore = defineStore('user', () => {
     /**
      * 执行用户登录操作
      */
-    async function login() {
-        const res = await apiLoginUser()
-
-        if (res.code === 200) {
-            // 登录成功，根据 username 设置管理员状态
+    function login() {
+        if (loginPromise) return loginPromise
+        const currentToken = token.value
+        const pending = (async () => {
+            const res = await apiLoginUser()
+            if (token.value !== currentToken) throw new Error('Session changed')
+            if (res.code !== 200 || !res.data?.username) {
+                logout()
+                throw new Error('Invalid session')
+            }
             setIsAdmin(res.data.username === 'admin')
-        } else if (res.code === 201) {
-            // 强制登出
-            setToken('') // 清除 token
-            setIsAdmin(false) // 清除管理员状态
-            location.reload() // 刷新页面
-        }
-
-        return res
+            authenticated.value = true
+            return res
+        })()
+        loginPromise = pending
+        pending.finally(() => {
+            if (loginPromise === pending) loginPromise = null
+        }).catch(() => {})
+        return pending
     }
 
     /**
@@ -56,13 +68,14 @@ export const useUserStore = defineStore('user', () => {
      */
     function logout() {
         setToken('') // 清除 token
+        authenticated.value = false
         setIsAdmin(false) // 清除管理员状态
-        // 可能还需要跳转到登录页，具体取决于业务逻辑
     }
 
 
     return {
         token,
+        authenticated,
         isAdmin,
         setToken,
         setIsAdmin,

@@ -23,7 +23,7 @@
 
 ## 快速开始
 
-**环境要求：** Node.js ≥ 18
+**环境要求：** Node.js 20.19+ 或 22.12+
 
 ```bash
 # 1. 安装依赖
@@ -167,7 +167,7 @@ trojan-web/
 ├── 是白名单路由？→ 直接放行
 │     白名单：/login /register /reset-password /404 /free /pay/*
 ├── 有 token？
-│   ├── 未设置 isAdmin → 调 loginUser API 验证（username === 'admin' 则为管理员）
+│   ├── 当前 token 尚未验证 → 调 loginUser API 验证（username === 'admin' 则为管理员）
 │   ├── 是管理员
 │   │   ├── 访问 /login 或 / → 跳转 /dashboard
 │   │   └── 其余 → 放行
@@ -326,12 +326,13 @@ trojan-web/
 | 属性/方法 | 说明 |
 |-----------|------|
 | `token` | JWT token，持久化 |
+| `authenticated` | 当前 token 是否已通过后端验证（仅保存在内存中） |
 | `isAdmin` | 是否管理员（`username === 'admin'`） |
 | `setToken(v)` | 更新 token 并同步 localStorage |
 | `login()` | 调用 `/auth/loginUser` 验证 token，设置 isAdmin |
 | `logout()` | 清除 token 和 isAdmin |
 
-`login()` 响应码含义：`200` = 成功，`201` = 需强制登出并刷新页面。
+`login()` 会合并并发验证请求，并根据后端返回的用户名设置权限。响应码 `200` 表示成功；其他业务响应会清除会话并由路由守卫跳转登录页。切换 token 或登出会重置验证状态，普通用户切换页面无需反复验证。
 
 ### `useAppStore()`
 
@@ -390,9 +391,19 @@ npm run build
 构建特性：
 
 - **Terser 压缩**：自动移除所有 `console` 和 `debugger` 语句
-- **代码分割**：按 `node_modules` 包名自动分 chunk，优化缓存命中率
-- **Bundle 分析**：构建完成后自动打开 `rollup-plugin-visualizer` 体积报告
+- **代码分割**：页面懒加载，由 Rollup 根据模块依赖拆分共享代码；Element Plus 组件和样式按需引入
+- **Bundle 分析**：执行 `npm run build:analyze` 生成 `stats.html`，普通构建不运行分析，也不自动打开浏览器
 - **相对路径**：`base: './'`，支持部署在任意子路径
+
+### 验证
+
+```bash
+npm test                 # 会话验证、静默请求、并发进度条回归测试
+npm run build            # 生产构建
+npm run build:analyze    # 使用生产环境配置生成体积报告
+```
+
+访问上报和自动日报使用静默请求，不显示进度条或全局错误，也不会因统计接口返回 401 导致登出。手动发送日报仍保留错误反馈。
 
 ### 部署
 

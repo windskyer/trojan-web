@@ -16,7 +16,7 @@ export async function checkAndSendDailyReport() {
   localStorage.setItem(LAST_REPORT_KEY, yesterday)
 
   try {
-    await triggerDailyReport(yesterday)
+    await triggerDailyReport(yesterday, { silent: true })
   } catch (e) {
     localStorage.removeItem(LAST_REPORT_KEY)
     console.error('[dailyReport] failed:', e)

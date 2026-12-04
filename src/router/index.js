@@ -19,7 +19,7 @@ export const constantRoutes = [
     },
     {
         path: '/free',
-        redirect: '/login',
+        component: () => import('@/views/user/free'),
         hidden: true
     },
     {
@@ -69,7 +69,7 @@ export const constantRoutes = [
                 path: '',
                 name: 'user',
                 component: () => import('@/views/user/index'),
-                meta: { title: 'user', icon: 'user', isAdmin: true }
+                meta: { title: 'user', icon: 'users', isAdmin: true }
             },
             {
                 path: 'info',

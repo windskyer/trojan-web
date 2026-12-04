@@ -2,7 +2,7 @@
     <div class="pay-page">
         <div class="pay-container">
             <div class="card">
-                <h2>{{ $t('user.free.planListTitle') }}</h2>
+                <h2><svg-icon icon-class="credit-card" /> {{ $t('user.free.planListTitle') }}</h2>
                 <div class="divider"></div>
 
                 <p class="subtitle">{{ $t('user.info.email') }}</p>

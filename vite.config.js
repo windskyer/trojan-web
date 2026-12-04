@@ -14,9 +14,6 @@ export default defineConfig(({ command, mode }) => {
 
   // 读取 .env 文件
   const env = loadEnv(mode, process.cwd())
-  console.log('command:', command)
-  console.log('mode:', mode)
-  console.log('api:', env.VITE_API)
 
   return {
     base: './',
@@ -26,7 +23,8 @@ export default defineConfig(({ command, mode }) => {
 
       // 自动按需加载 Element Plus
       AutoImport({
-        resolvers: [ElementPlusResolver()]
+        resolvers: [ElementPlusResolver()],
+        dts: false
       }),
 
       Components({
@@ -40,10 +38,10 @@ export default defineConfig(({ command, mode }) => {
         symbolId: 'icon-[name]'
       }),
 
-      // 仅 build 时开启包体积分析
-      isBuild &&
+      // 按需运行体积分析，避免普通构建额外开销
+      isBuild && process.env.ANALYZE === 'true' &&
         visualizer({
-          open: true,
+          open: false,
           gzipSize: true,
           brotliSize: true
         })
@@ -91,21 +89,7 @@ export default defineConfig(({ command, mode }) => {
           }
         : undefined,
 
-      chunkSizeWarningLimit: 1500,
-
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              // 自动按包拆分
-              return id
-                .toString()
-                .split('node_modules/')[1]
-                .split('/')[0]
-            }
-          }
-        }
-      }
+      chunkSizeWarningLimit: 1500
     }
   }
 })

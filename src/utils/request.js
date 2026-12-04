@@ -10,106 +10,66 @@ NProgress.configure({ showSpinner: false })
 
 const userStore = useUserStore(pinia)
 const settingsStore = useSettingsStore(pinia)
-
-/**
- * HTTP 状态码统一处理
- * 注意：401 不在此处理——需要区分登录接口的密码错误与 token 过期，
- * 二者都返回 401，但只有后者才应该 logout + reload。
- * 401 的实际处理在响应错误拦截器中按请求 URL 区分。
- */
-function validateStatus(status) {
-  const { t } = i18n.global
-
-  switch (status) {
-    case 400:
-      ElMessage.error(t('request.requestError'))
-      break
-
-    case 401:
-      return false
-
-    case 403:
-      ElMessage.warning(t('request.accessDenied'))
-      break
-
-    case 404:
-      ElMessage.warning(t('request.notFound'))
-      break
-
-    case 500:
-      if (!settingsStore.noerror) {
-        ElMessage.warning(t('request.serverError'))
-      }
-      break
-  }
-
-  return status >= 200 && status < 300
-}
-
-/**
- * 创建 axios 实例
- */
-const isProd = import.meta.env.PROD
-
 const instance = axios.create({
   timeout: 10000,
-  baseURL: isProd ? '/' : '/api',
-  validateStatus
+  baseURL: import.meta.env.PROD ? '/' : '/api'
 })
 
-
-/**
- * 不需要进度条的接口
- */
 const progressWhiteList = ['/auth/loginUser']
-
-/**
- * 请求拦截器
- */
-instance.interceptors.request.use(
-  config => {
-    const nprogress = settingsStore.nprogress
-    const token = userStore.token
-
-    if (nprogress && !progressWhiteList.includes(config.url)) {
-      NProgress.start()
-    }
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  error => Promise.reject(error)
-)
-
-// 登录接口白名单：这些接口返回 401 表示"凭据错误"，不应触发全局 logout+reload
 const authEndpoints = ['/auth/login', '/auth/register']
+let pendingRequests = 0
+let authRedirectPending = false
 
-/**
- * 响应拦截器
- */
+function finishProgress(config) {
+  if (!config?._showProgress) return
+  config._showProgress = false
+  pendingRequests = Math.max(0, pendingRequests - 1)
+  if (pendingRequests === 0) NProgress.done()
+}
+
+instance.interceptors.request.use(config => {
+  config._showProgress = !config.silent && settingsStore.nprogress &&
+    !progressWhiteList.includes(config.url)
+  if (config._showProgress && pendingRequests++ === 0) NProgress.start()
+  if (userStore.token) config.headers.Authorization = `Bearer ${userStore.token}`
+  return config
+})
+
 instance.interceptors.response.use(
   response => {
-    NProgress.done()
+    finishProgress(response.config)
     return response.data
   },
   error => {
-    NProgress.done()
+    finishProgress(error.config)
+    if (error.config?.silent || axios.isCancel(error)) {
+      return Promise.reject(error.response || error)
+    }
 
-    if (error.response) {
-      const status = error.response.status
+    const { t } = i18n.global
+    const status = error.response?.status
+    if (status === 401) {
       const url = error.config?.url || ''
-
-      if (status === 401 && !authEndpoints.some(e => url.includes(e))) {
-        // token 过期或失效：通知用户并强制重新登录
-        ElMessage.warning(i18n.global.t('request.authFail'))
+      // Ignore expired responses from an earlier session and public requests.
+      const sentToken = error.config?.headers?.Authorization
+      if (!authEndpoints.includes(url) && userStore.token &&
+          sentToken === `Bearer ${userStore.token}` && !authRedirectPending) {
+        authRedirectPending = true
+        ElMessage.warning(t('request.authFail'))
         userStore.logout()
         setTimeout(() => window.location.reload(), 1000)
       }
-    } else if (!settingsStore.noerror) {
-      ElMessage.error(i18n.global.t('request.connectError'))
+    } else if (status === 400) {
+      ElMessage.error(t('request.requestError'))
+    } else if (status === 403) {
+      ElMessage.warning(t('request.accessDenied'))
+    } else if (status === 404) {
+      ElMessage.warning(t('request.notFound'))
+    } else if (status >= 500 && !settingsStore.noerror) {
+      ElMessage.warning(t('request.serverError'))
+    } else if (!error.response && !settingsStore.noerror) {
+      ElMessage.error(t('request.connectError'))
     }
-
     return Promise.reject(error.response || error)
   }
 )

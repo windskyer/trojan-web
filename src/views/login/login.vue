@@ -243,14 +243,10 @@ export default {
             try {
                 const data = await login(loginInfo)
                 const token = data.token
-                let isAdmin = false
-                if (this.loginForm.username === 'admin') {
-                    isAdmin = true
-                }
-                this.userStore.setIsAdmin(isAdmin)
                 this.userStore.setToken(token)
+                await this.userStore.login()
+                this.$router.replace(this.userStore.isAdmin ? '/dashboard' : '/user/info').catch()
 
-                this.$router.replace(isAdmin ? '/' : '/user/info').catch()
             } catch (error) {
                 const status = error?.status ?? error?.response?.status
                 if (status === 401) {
