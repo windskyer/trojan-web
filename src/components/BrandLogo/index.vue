@@ -1,4 +1,4 @@
 <template>
-    <img src="/favicon.png?v=13" alt="" />
+    <img src="/favicon.svg?v=14" alt="" />
 </template>
 
