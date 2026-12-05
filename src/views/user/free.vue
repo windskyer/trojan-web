@@ -7,7 +7,7 @@
         <div class="page-width free-content">
             <section class="free-hero">
                 <div class="hero-copy"><span class="hero-eyebrow">EXPLORE WITH PP</span><h1>{{ $t('freePage.headline') }}<br /><span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
-                <div class="hero-visual" aria-hidden="true"><div class="hero-orbit"></div><brand-logo alt="" /><div class="hero-badge"><svg-icon icon-class="free" /><div><strong>{{ $t('freePage.trialBadge') }}</strong><span>{{ $t('freePage.trialBadgeHint') }}</span></div></div></div>
+                <div class="hero-visual" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-logo"><brand-logo alt="" /></div><div class="hero-badge"><svg-icon icon-class="free" /><div><strong>{{ $t('freePage.trialBadge') }}</strong><span>{{ $t('freePage.trialBadgeHint') }}</span></div></div></div>
             </section>
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
             <section id="free-access" class="access-section">
@@ -2223,7 +2223,8 @@ export default {
 .secondary-link { color: #7c6b99; }
 .hero-tags { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #a091b2; font-size: 11px; }
 .hero-visual { position: relative; display: grid; place-items: center; min-height: 270px; }
-.hero-visual > img { width: 142px; height: 142px; transform: rotate(-12deg); z-index: 1; filter: drop-shadow(0 24px 28px #6d4ce82b); }
+.hero-logo { width: 142px; height: 142px; padding: 14px; border: 1px solid #fff; border-radius: 36px; background: #ffffff88; transform: rotate(-12deg); z-index: 1; box-shadow: 0 24px 28px #6d4ce82b; }
+.hero-logo > img { display: block; width: 100%; height: 100%; }
 .hero-orbit { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 1px solid #c8b6e75c; box-shadow: 0 0 0 35px #ffffff18, 0 0 0 70px #ffffff12; }
 .hero-badge { position: absolute; bottom: 12px; right: 8px; padding: 15px 20px; border-radius: 15px; background: #ffffffed; box-shadow: 0 8px 20px #60418c0b; z-index: 2; display: flex; gap: 14px; align-items: center; }
 .hero-badge > .svg-icon { font-size: 25px; color: #8b66e6; }
@@ -2293,7 +2294,7 @@ export default {
 .free-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 0 24px; color: #a99ab3; font-size: 11px; }
 .free-footer button { background: transparent; border: 0; font: inherit; color: #9985a8; cursor: pointer; padding: 8px 0; }
 .free-page :is(button, a, summary, [role='button']):focus-visible { outline: 3px solid #b8a0ef; outline-offset: 4px; }
-@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-visual > img { width: 110px; height: 110px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
+@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-logo { width: 110px; height: 110px; padding: 11px; border-radius: 28px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
 @media (max-width: 700px) {
     .page-width { width: calc(100% - 32px); }
     .free-header { padding: 20px 0; }

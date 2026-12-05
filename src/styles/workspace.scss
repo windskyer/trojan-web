@@ -19,6 +19,16 @@
     height: var(--workspace-header-height);
     line-height: var(--workspace-header-height);
   }
+  .sidebar-container .el-menu-item:hover,
+  .sidebar-container .el-menu-item:focus-visible,
+  .sidebar-container .customer-entry:hover {
+    background: #faf7ff !important;
+    color: #8860c6 !important;
+  }
+  .sidebar-container .el-menu-item.is-active {
+    background: #f1ebfc !important;
+    color: #8052c5 !important;
+  }
   .navbar { height: var(--workspace-header-height); line-height: var(--workspace-header-height); border-bottom: 1px solid #eee8f5; color: #9581a7; }
   .navbar .hamburger { color: #9581a7; }
   .app-main { min-height: 100vh; }
