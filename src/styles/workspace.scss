@@ -23,7 +23,9 @@
   .workspace-page .el-pagination { margin-top: 20px; flex-wrap: wrap; gap: 8px; }
   .workspace-page .el-card { border: 1px solid #eae5f1; border-radius: 17px; box-shadow: none; }
   .workspace-page .el-card__header { border-color: #f0eaf6; color: #6c557f; }
-  .management-page #logshow { height: clamp(320px, 58vh, 900px); border: 1px solid #eae5f1; border-radius: 17px; padding: 22px; background: #fff; color: #705d81; line-height: 1.8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .management-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--workspace-header-height) - 15px); min-height: calc(100dvh - var(--workspace-header-height) - 15px); }
+  .management-page > .el-form { flex-shrink: 0; }
+  .management-page #logshow { flex: 1 0 320px; height: auto; min-height: 320px; resize: none; border: 1px solid #eae5f1; border-radius: 17px; padding: 22px; background: #fff; color: #705d81; line-height: 1.8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   @media (max-width: 600px) {
     .workspace-page { padding: 18px 0 12px; }
     .workspace-heading h1 { font-size: 24px; }
