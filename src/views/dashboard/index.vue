@@ -1,9 +1,8 @@
 <template>
     <div class="dashboard-page">
-        <header class="overview-header">
-            <div><span class="eyebrow">WORKSPACE OVERVIEW</span><h1>{{ $t('dashboardPage.title') }}</h1><p>{{ $t('dashboardPage.subtitle') }}</p></div>
+        <div class="overview-actions">
             <el-button class="refresh-button" :loading="refreshing" @click="refreshData"><span aria-hidden="true">↻</span> {{ $t('refresh') }}</el-button>
-        </header>
+        </div>
 
         <section class="overview-banner">
             <div class="banner-copy"><span class="banner-label">{{ settingsStore.docTitle || 'PP' }} / OVERVIEW</span><h2>{{ $t('dashboardPage.welcome') }}</h2><p>{{ $t('dashboardPage.bannerHint') }}</p><div class="update-status" role="status"><span class="status-dot" :class="{ warning: hasError, pending: !lastUpdated }"></span>{{ hasError ? $t('dashboardPage.partialError') : lastUpdated ? $t('dashboardPage.updated', { time: updatedTime }) : $t('dashboardPage.loading') }}</div></div>
@@ -168,10 +167,8 @@ export default {
 
 <style lang="scss" scoped>
 .dashboard-page { --el-color-primary: #6d4ce8; color: #332d46; padding: 24px 12px 16px; max-width: 1440px; margin: 0 auto; }
-.overview-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 26px; }
+.overview-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 .eyebrow { color: #a294b8; font-size: 9px; letter-spacing: 2px; font-weight: 650; }
-.overview-header h1 { margin: 10px 0; font-size: 27px; letter-spacing: -.7px; }
-.overview-header p { margin: 0; color: #9b90a9; font-size: 12px; line-height: 1.8; }
 .refresh-button { border: 1px solid #e8e1f0; border-radius: 9px; color: #8c73ad; height: 38px; background: white; }
 .refresh-button :deep(span) { gap: 8px; }
 .overview-banner { background: radial-gradient(ellipse at 90% 50%, #ded1fb99, transparent 60%), #eee9fa; border: 1px solid #e7ddf6; border-radius: 22px; padding: 32px 36px; display: flex; justify-content: space-between; gap: 30px; align-items: center; margin-bottom: 24px; overflow: hidden; }
@@ -218,6 +215,6 @@ export default {
 .stats-note { color: #b7a9c1; font-size: 10px; line-height: 1.8; margin: 5px 0 0; }.dashboard-footer { display: flex; justify-content: space-between; gap: 15px; padding-top: 25px; color: #b6a9c0; font-size: 10px; line-height: 1.7; }
 .dashboard-page :is(a, button):focus-visible { outline: 3px solid #bba3e7; outline-offset: 4px; }
 @media (max-width: 1100px) { .resource-grid { grid-template-columns: 1fr 1fr; }.details-grid { grid-template-columns: 1fr; }.banner-logo { margin-right: 0; }.metric-card { padding: 20px; } }
-@media (max-width: 600px) { .dashboard-page { padding: 18px 0 12px; }.overview-header h1 { font-size: 24px; }.overview-header p { max-width: 230px; }.overview-banner { padding: 25px; gap: 12px; }.banner-logo { width: 76px; padding: 6px; border-radius: 20px; }.banner-copy h2 { font-size: 21px; }.banner-copy p { font-size: 11px; }.traffic-grid { gap: 10px; }.metric-card { padding: 15px 12px; }.metric-icon { width: 24px; height: 24px; font-size: 15px; border-radius: 7px; }.metric-top { gap: 6px; font-size: 10px; }.metric-card strong { font-size: 20px; }.resource-grid { gap: 12px; }.resource-card { padding: 18px 12px; }.detail-card { padding: 22px; }.visits-heading { align-items: start; }.visits-grid { gap: 10px; }.visits-grid > div { padding-left: 10px; }.visits-grid span { font-size: 10px; line-height: 1.7; }.visits-grid strong { font-size: 24px; }.section-heading > span { max-width: 110px; line-height: 1.7; text-align: right; } }
+@media (max-width: 600px) { .dashboard-page { padding: 18px 0 12px; }.overview-banner { padding: 25px; gap: 12px; }.banner-logo { width: 76px; padding: 6px; border-radius: 20px; }.banner-copy h2 { font-size: 21px; }.banner-copy p { font-size: 11px; }.traffic-grid { gap: 10px; }.metric-card { padding: 15px 12px; }.metric-icon { width: 24px; height: 24px; font-size: 15px; border-radius: 7px; }.metric-top { gap: 6px; font-size: 10px; }.metric-card strong { font-size: 20px; }.resource-grid { gap: 12px; }.resource-card { padding: 18px 12px; }.detail-card { padding: 22px; }.visits-heading { align-items: start; }.visits-grid { gap: 10px; }.visits-grid > div { padding-left: 10px; }.visits-grid span { font-size: 10px; line-height: 1.7; }.visits-grid strong { font-size: 24px; }.section-heading > span { max-width: 110px; line-height: 1.7; text-align: right; } }
 @media (max-width: 380px) { .banner-logo { display: none; }.traffic-grid { grid-template-columns: 1fr; }.metric-card { padding: 18px; }.metric-card strong { font-size: 28px; }.metric-card p { margin-top: 6px; }.visits-heading { flex-direction: column; gap: 14px; }.info-list > div { gap: 10px; } }
 </style>

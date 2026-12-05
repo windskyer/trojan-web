@@ -1,6 +1,5 @@
 <template>
     <div class="workspace-page management-page">
-        <workspace-heading section="management" />
         <el-form :inline="true" style="margin-top: 15px">
             <el-form-item>
                 <el-button-group>
@@ -42,7 +41,6 @@
 </template>
 
 <script>
-import WorkspaceHeading from '@/components/WorkspaceHeading/index.vue'
 import { version } from '@/api/common'
 import { Refresh, VideoPlay, VideoPause, RefreshRight } from '@element-plus/icons-vue'
 import {
@@ -59,7 +57,6 @@ import { useUserStore } from "@/store/user"
 import { useSettingsStore } from "@/store/settings"
 
 export default {
-    components: { WorkspaceHeading },
     name: 'TrojanIndex',
     setup() {
         const appStore = useAppStore()

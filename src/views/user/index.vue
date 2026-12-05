@@ -1,6 +1,5 @@
 <template>
     <div class="workspace-page users-page">
-        <workspace-heading section="users" />
         <el-form :inline="true" label-width="80px">
             <el-form-item>
                 <el-button-group>
@@ -623,7 +622,6 @@
 </template>
 
 <script>
-import WorkspaceHeading from '@/components/WorkspaceHeading/index.vue'
 import { cleanData, setQuota } from '@/api/data'
 import { setDomain } from '@/api/trojan'
 import {
@@ -650,7 +648,6 @@ import dayjs from 'dayjs'
 import QRCode from 'easyqrcodejs'
 
 export default {
-    components: { WorkspaceHeading },
     name: 'UserIndex', // 添加这一行，定义组件名为 'UserIndex'
     setup() {
         const appStore = useAppStore()
