@@ -1,118 +1,55 @@
 <template>
-    <div class="register-container">
-        <!-- welcome 套餐信息 -->
-        <div class="welcome-plan-banner">
-            <p class="welcome-plan-label">{{ $t('welcomeBannerTitle') }}</p>
-            <p class="welcome-plan-desc">{{ $t('welcomeBannerDesc') }}</p>
-            <div class="welcome-plan-tags">
-                <span class="welcome-tag">{{ $t('welcomeTagFree') }}</span>
-                <span class="welcome-tag">{{ $t('welcomeTagTraffic') }}</span>
-                <span class="welcome-tag">{{ $t('welcomeTagDays') }}</span>
-                <span class="welcome-tag">{{ $t('welcomeTagDevices') }}</span>
-                <span class="welcome-tag">{{ $t('welcomeTagAI') }}</span>
-            </div>
-        </div>
-
-        <el-form class="register-form" @submit.prevent>
-            <div class="title-container">
-                <h3 class="title">{{ $t('register') }}</h3>
-            </div>
-
-            <!-- 邮箱输入 -->
-            <div class="input-row">
-                <el-input
-                    v-model="email"
-                    :placeholder="$t('inputEmail')"
-                    :disabled="codeSent"
-                />
-                <el-button
-                    type="primary"
-                    class="send-btn"
-                    :loading="sending"
-                    :disabled="!isEmailValid || (codeSent && resendCountdown > 0)"
-                    @click="handleSendCode"
-                >
-                    <span v-if="codeSent && resendCountdown > 0">{{ resendCountdown }}s</span>
-                    <span v-else>{{ $t('user.free.getCode') }}</span>
-                </el-button>
-            </div>
-
-            <!-- 6位验证码输入（发送后显示） -->
-            <transition name="fade">
-                <div v-if="codeSent" class="code-section">
-                    <p class="code-hint">{{ $t('user.free.codeSent') }}</p>
-                    <div class="code-boxes">
-                        <input
-                            v-for="(_, i) in codeDigits"
-                            :key="i"
-                            :ref="el => setCodeRef(el, i)"
-                            v-model="codeDigits[i]"
-                            class="code-box"
-                            maxlength="1"
-                            inputmode="numeric"
-                            @input="handleCodeInput(i, $event)"
-                            @keydown="handleCodeKeydown(i, $event)"
-                            @paste="handleCodePaste($event)"
-                        />
-                    </div>
-
-                    <el-button
-                        type="primary"
-                        style="width: 100%; margin-top: 24px"
-                        :loading="registering"
-                        @click="handleRegister"
-                    >
-                        {{ $t('register') }}
-                    </el-button>
+    <main class="login-page register-page">
+        <header class="login-header">
+            <router-link to="/login" class="brand"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <button class="language-button" type="button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button>
+        </header>
+        <section class="login-layout">
+            <aside class="brand-panel register-benefits">
+                <span class="eyebrow">A LITTLE MORE POSSIBILITY</span>
+                <h1>{{ $t('registerPage.headline') }}<br /><span>{{ $t('registerPage.headlineAccent') }}</span></h1>
+                <p class="brand-description">{{ $t('welcomeBannerDesc') }}</p>
+                <div class="trial-card">
+                    <div class="trial-icon"><svg-icon icon-class="free" /></div>
+                    <h2>{{ $t('welcomeBannerTitle') }}</h2>
+                    <div class="trial-metrics"><div><strong>3<span>GB</span></strong><span>{{ $t('registerPage.data') }}</span></div><div><strong>3<span>{{ $t('registerPage.days') }}</span></strong><span>{{ $t('registerPage.validity') }}</span></div></div>
+                    <div class="trial-tags"><span>✓ {{ $t('welcomeTagDevices') }}</span><span>✓ {{ $t('welcomeTagAI') }}</span></div>
                 </div>
-            </transition>
-
-            <div class="extra-links">
-                <router-link class="extra-link" to="/login">
-                    {{ $t('verify.goLogin') }}
-                </router-link>
+                <div class="brand-bottom"><span class="status-dot"></span>{{ $t('registerPage.trialNote') }}</div>
+            </aside>
+            <div class="form-panel">
+                <el-form class="login-form register-form" label-position="top" @submit.prevent="codeSent ? handleRegister() : handleSendCode()">
+                    <div class="form-heading"><span class="section-label">GET STARTED</span><h2>{{ $t('registerPage.title') }}</h2><p>{{ $t('registerPage.subtitle') }}</p></div>
+                    <ol class="registration-steps" :aria-label="$t('registerPage.steps')"><li :class="{ complete: codeSent }"><span>{{ codeSent ? '✓' : '1' }}</span>{{ $t('registerPage.emailStep') }}</li><li :class="{ active: codeSent }" :aria-current="codeSent ? 'step' : undefined"><span>2</span>{{ $t('registerPage.codeStep') }}</li></ol>
+                    <el-form-item :label="$t('registerPage.emailLabel')">
+                        <el-input ref="emailInput" v-model="email" type="email" name="email" autocomplete="email" :placeholder="$t('registerPage.emailPlaceholder')" :aria-label="$t('registerPage.emailLabel')" :disabled="codeSent || sending || registering" autocapitalize="none" spellcheck="false"><template #prefix><svg-icon icon-class="email" /></template></el-input>
+                    </el-form-item>
+                    <template v-if="!codeSent">
+                        <p class="field-note">{{ $t('registerPage.emailHint') }}</p>
+                        <el-button class="login-submit" type="primary" native-type="submit" :loading="sending" :disabled="!isEmailValid || resendCountdown > 0">{{ resendCountdown > 0 ? $t('registerPage.retryAfter', { seconds: resendCountdown }) : $t('user.free.getCode') }}<span v-if="!sending" aria-hidden="true">→</span></el-button>
+                    </template>
+                    <template v-else>
+                        <div class="delivery-note" role="status"><span>{{ $t('registerPage.sentHint') }}</span><button class="text-button" type="button" :disabled="sending || registering" @click="editEmail">{{ $t('registerPage.editEmail') }}</button></div>
+                        <el-form-item :label="$t('registerPage.codeLabel')" class="verification-field"><el-input ref="codeInput" :model-value="verificationCode" @update:model-value="updateCode" inputmode="numeric" autocomplete="one-time-code" name="code" :aria-label="$t('registerPage.codeLabel')" :disabled="registering || sending" placeholder="000000" @keydown.enter.prevent="handleRegister" /></el-form-item>
+                        <div class="resend-row" aria-live="polite"><span>{{ $t('registerPage.noCode') }}</span><span v-if="resendCountdown > 0">{{ $t('registerPage.retryAfter', { seconds: resendCountdown }) }}</span><button v-else class="text-button" type="button" :disabled="sending || registering" @click="handleSendCode">{{ sending ? $t('registerPage.sending') : $t('registerPage.resend') }}</button></div>
+                        <el-button class="login-submit" type="primary" native-type="submit" :loading="registering" :disabled="!isCodeComplete || sending">{{ $t('registerPage.submit') }}<span v-if="!registering" aria-hidden="true">→</span></el-button>
+                    </template>
+                    <p class="register-prompt">{{ $t('registerPage.haveAccount') }} <router-link to="/login">{{ $t('login') }} ↗</router-link></p>
+                    <div class="form-divider"><span>{{ $t('loginPage.or') }}</span></div>
+                    <router-link class="explore-link" to="/free"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
+                    <p v-if="codeSent" class="spam-note">{{ $t('registerPage.spamHint') }}</p>
+                </el-form>
             </div>
-        </el-form>
-
-        <!-- 注册成功弹窗 -->
-        <el-dialog
-            v-model="showDialog"
-            center
-            class="tg-dialog"
-            :show-close="false"
-        >
-            <div class="tg-popup">
-                <div class="success-icon">✓</div>
-                <h3 class="tg-title">{{ $t('tgPopupTitle') }}</h3>
-                <div class="tg-button-row">
-                    <el-button
-                        type="primary"
-                        style="width: 100%"
-                        :disabled="redirecting"
-                        @click="goLogin"
-                    >
-                        {{ $t('verify.goLogin') }}
-                    </el-button>
-                    <p class="redirect-text">
-                        {{ $t('tgRedirectNote', { countdown: dialogCountdown }) }}
-                    </p>
-                </div>
-            </div>
+        </section>
+        <footer class="login-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegram"><svg-icon icon-class="telegram" /> Telegram ↗</button></footer>
+        <el-dialog v-model="showDialog" :title="$t('registerPage.successTitle')" class="register-success-dialog" :show-close="false" :close-on-click-modal="false" :close-on-press-escape="false" width="420px">
+            <div class="register-success"><div class="success-icon" aria-hidden="true">✓</div><h2>{{ $t('tgPopupTitle') }}</h2><el-button type="primary" :loading="redirecting" @click="goLogin">{{ $t('verify.goLogin') }}</el-button><p role="status">{{ $t('tgRedirectNote', { countdown: dialogCountdown }) }}</p></div>
         </el-dialog>
-
-        <!-- 右下角浮动按钮 -->
-        <div class="telegram-float" @click="openTelegram">
-            <svg viewBox="0 0 24 24" class="icon">
-                <path
-                    fill="#ffffff"
-                    d="M9.993 15.674l-.396 5.578c.567 0 .813-.243 1.108-.534l2.662-2.547 5.517 4.03c1.012.556 1.733.264 1.999-.935l3.63-17.01.001-.001c.312-1.455-.526-2.024-1.514-1.656L1.064 9.435c-1.408.55-1.386 1.338-.241 1.69l5.623 1.756L19.51 4.72c.617-.37 1.179-.165.717.205"
-                />
-            </svg>
-        </div>
-    </div>
+    </main>
 </template>
 
 <script>
+import BrandLogo from '@/components/BrandLogo'
 import { sendCode } from '@/api/email'
 import { register } from '@/api/permission'
 import { useSettingsStore } from '@/store/settings'
@@ -120,6 +57,7 @@ import { useSettingsStore } from '@/store/settings'
 const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default {
+    components: { BrandLogo },
     name: 'LoginRegister',
 
     setup() {
@@ -131,8 +69,9 @@ export default {
         return {
             email: '',
             codeSent: false,
-            codeDigits: ['', '', '', '', '', ''],
-            codeRefs: [],
+            verificationCode: '',
+            resendAvailableAt: 0,
+            disposed: false,
             sending: false,
             registering: false,
             resendCountdown: 0,
@@ -145,24 +84,52 @@ export default {
     },
 
     computed: {
+        pageTitle() {
+            return `${this.settingsStore.docTitle || 'PP'} · ${this.$t('register')}`
+        },
+        isCodeComplete() {
+            return /^\d{6}$/.test(this.verificationCode)
+        },
         isEmailValid() {
-            return mailReg.test(this.email)
+            return mailReg.test(this.email.trim())
         },
     },
 
-    created() {
-        document.title = this.settingsStore.docTitle
+    watch: {
+        pageTitle: {
+            immediate: true,
+            handler(title) {
+                if (this.$route.path === '/register') document.title = title
+            },
+        },
     },
 
     beforeUnmount() {
+        this.disposed = true
         clearInterval(this.resendTimer)
         clearInterval(this.dialogTimer)
     },
 
     methods: {
+        toggleLanguage() {
+            const language = this.$i18n.locale === 'zh' ? 'en' : 'zh'
+            this.$i18n.locale = language
+            localStorage.setItem('language', language)
+        },
+        editEmail() {
+            if (this.sending || this.registering || this.showDialog) return
+            this.codeSent = false
+            this.verificationCode = ''
+            this.$nextTick(() => this.$refs.emailInput?.focus())
+        },
+        updateCode(value) {
+            this.verificationCode = String(value).replace(/\D/g, '').slice(0, 6)
+        },
         /* ---------- 发送验证码 ---------- */
         async handleSendCode() {
-            if (!mailReg.test(this.email)) {
+            if (this.sending || this.registering || this.resendCountdown > 0 || this.showDialog) return
+            this.email = this.email.trim()
+            if (!this.isEmailValid) {
                 this.$message.error(this.$t('mailError'))
                 return
             }
@@ -171,14 +138,16 @@ export default {
                 const formData = new FormData()
                 formData.set('email', this.email)
                 const result = await sendCode(formData)
+                if (this.disposed) return
                 if (result.code !== 200 || result.message !== 'success') {
                     this.$message.error(result.message || this.$t('registerFailed'))
                     return
                 }
+                this.verificationCode = ''
                 this.codeSent = true
                 this.$message.success(this.$t('user.free.codeSent'))
                 this.startResendCountdown()
-                this.$nextTick(() => this.codeRefs[0]?.focus())
+                this.$nextTick(() => this.$refs.codeInput?.focus())
             } catch {
                 this.$message.error(this.$t('registerFailed'))
             } finally {
@@ -187,59 +156,25 @@ export default {
         },
 
         startResendCountdown() {
-            this.resendCountdown = 60
+            this.resendAvailableAt = Date.now() + 60000
             clearInterval(this.resendTimer)
-            this.resendTimer = setInterval(() => {
-                if (this.resendCountdown <= 1) {
-                    clearInterval(this.resendTimer)
-                    this.resendCountdown = 0
-                } else {
-                    this.resendCountdown--
-                }
-            }, 1000)
-        },
-
-        /* ---------- 验证码输入框 ---------- */
-        setCodeRef(el, i) {
-            if (el) this.codeRefs[i] = el
-        },
-
-        handleCodeInput(index, event) {
-            const val = String(event.target.value || '').replace(/\D/g, '')
-            this.codeDigits[index] = val.slice(-1)
-            if (val && index < 5) {
-                this.codeRefs[index + 1]?.focus()
+            const update = () => {
+                this.resendCountdown = Math.max(0, Math.ceil((this.resendAvailableAt - Date.now()) / 1000))
+                if (!this.resendCountdown) clearInterval(this.resendTimer)
             }
-        },
-
-        handleCodeKeydown(index, event) {
-            if (event.key === 'Backspace' && !this.codeDigits[index] && index > 0) {
-                this.codeRefs[index - 1]?.focus()
-            }
-        },
-
-        handleCodePaste(event) {
-            const text = (event.clipboardData || event.originalEvent?.clipboardData)
-                ?.getData('text')
-                .replace(/\D/g, '')
-                .slice(0, 6)
-            if (!text) return
-            event.preventDefault()
-            text.split('').forEach((ch, i) => {
-                this.codeDigits[i] = ch
-            })
-            const nextIndex = Math.min(text.length, 5)
-            this.$nextTick(() => this.codeRefs[nextIndex]?.focus())
+            update()
+            this.resendTimer = setInterval(update, 1000)
         },
 
         /* ---------- 注册 ---------- */
         async handleRegister() {
-            if (!mailReg.test(this.email)) {
+            if (this.registering || this.sending || !this.codeSent || this.showDialog) return
+            if (!this.isEmailValid) {
                 this.$message.error(this.$t('mailError'))
                 return
             }
-            const code = this.codeDigits.join('')
-            if (code.length !== 6) {
+            const code = this.verificationCode
+            if (!this.isCodeComplete) {
                 this.$message.error(this.$t('user.free.codeInvalid'))
                 return
             }
@@ -249,6 +184,7 @@ export default {
                 formData.set('useremail', this.email)
                 formData.set('code', code)
                 const result = await register(formData)
+                if (this.disposed) return
                 if (result.message === 'success') {
                     this.showDialog = true
                     this.startDialogCountdown()
@@ -277,292 +213,71 @@ export default {
 
         goLogin() {
             if (this.redirecting) return
+            clearInterval(this.dialogTimer)
             this.redirecting = true
-            this.$router.push('/login').catch(() => {})
+            this.$router.push('/login').catch(() => { this.redirecting = false })
         },
 
         openTelegram() {
-            window.open('https://t.me/trojan100', '_blank')
+            window.open('https://t.me/trojan100', '_blank', 'noopener,noreferrer')
         },
     },
 }
 </script>
 
-<style lang="scss">
-$bg: #283443;
-$light_gray: #fff;
-
-.register-container {
-    .el-input {
-        height: 47px;
-
-        .el-input__wrapper {
-            padding: 0;
-            box-shadow: none;
-            background: $bg;
-            border-radius: 0;
-        }
-
-        input {
-            background: $bg;
-            border: 0;
-            padding: 12px 5px 12px 15px;
-            color: $light_gray;
-            height: 47px;
-            caret-color: $light_gray;
-
-            &:-webkit-autofill {
-                box-shadow: 0 0 0px 1000px $bg inset !important;
-                -webkit-text-fill-color: $light_gray !important;
-            }
-        }
-    }
-}
-
-.el-dialog {
-    background: #243244 !important;
-    border-radius: 14px;
-    padding: 30px 25px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    width: 90% !important;
-    max-width: 420px !important;
-}
-
-.el-dialog__header {
-    display: none !important;
-}
-
-.el-dialog__body {
-    background: #243244 !important;
-    padding: 0 !important;
-}
-
-.v-modal {
-    background: rgba(0, 0, 0, 0.75) !important;
+<style lang="scss" scoped>
+@use '@/styles/auth.scss';
+.register-benefits { justify-content: flex-start; }
+.trial-card { margin: 30px 0; padding: 25px; background: #ffffffc9; border: 1px solid white; border-radius: 20px; box-shadow: 0 12px 30px #65509d08; }
+.trial-icon { color: #7954e7; font-size: 25px; margin-bottom: 17px; }
+.trial-card h2 { margin: 0 0 23px; font-size: 17px; color: #50446d; }
+.trial-metrics { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: 25px; margin-bottom: 20px; border-bottom: 1px solid #ebe6f5; }
+.trial-metrics > div { display: flex; flex-direction: column; gap: 8px; color: #9a91ad; font-size: 12px; }
+.trial-metrics > div + div { border-left: 1px solid #ebe6f5; padding-left: 25px; }
+.trial-metrics strong { font-size: 40px; letter-spacing: -1px; font-weight: 700; color: #6d4ce8; }
+.trial-metrics strong span { font-size: 13px; margin-left: 6px; letter-spacing: 0; }
+.trial-tags { display: flex; flex-wrap: wrap; gap: 12px; color: #847097; font-size: 11px; }
+.register-benefits .brand-bottom { margin-top: auto; }
+.registration-steps { display: flex; list-style: none; padding: 0; margin: 0 0 28px; gap: 20px; }
+.registration-steps li { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #a09aac; }
+.registration-steps li:first-child, .registration-steps li.active { color: #6d4ce8; }
+.registration-steps li > span { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; background: #f0edf6; color: #a39caf; font-size: 10px; }
+.registration-steps li:first-child > span, .registration-steps li.active > span { background: #eee8ff; color: #6d4ce8; }
+.registration-steps li.complete > span { background: #e5f6ee; color: #359b75; }
+.field-note, .delivery-note, .resend-row, .spam-note { color: #9890a7; font-size: 11px; line-height: 1.8; }
+.field-note { margin: -8px 0 24px; }
+.delivery-note { display: flex; justify-content: space-between; gap: 10px; margin: -8px 0 24px; }
+.delivery-note .text-button { flex-shrink: 0; }
+.verification-field :deep(.el-input__inner) { font-size: 27px; letter-spacing: .45em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; padding-left: .45em; height: 60px; }
+.verification-field :deep(.el-input__inner::placeholder) { color: #d6d0e4; }
+.resend-row { display: flex; justify-content: space-between; gap: 8px; margin: -7px 0 25px; }
+.resend-row .text-button { white-space: normal; text-align: right; }
+.spam-note { text-align: center; margin: 18px 0 0; }
+.register-page button:disabled { cursor: not-allowed; opacity: .55; }
+.register-page .login-submit.is-disabled { color: white; background: #a996e8; opacity: 1; box-shadow: none; }
+@media (max-width: 680px) {
+    .register-benefits { display: flex; padding: 22px 26px; }
+    .register-benefits > :is(.eyebrow, h1, .brand-description, .brand-bottom) { display: none; }
+    .trial-card { margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+    .trial-icon { display: none; }
+    .trial-card h2 { font-size: 14px; margin-bottom: 12px; }
+    .trial-metrics { display: none; }
+    .trial-tags { gap: 6px 15px; }
+    .registration-steps { gap: 18px; }
 }
 </style>
 
-<style lang="scss" scoped>
-$bg: #2d3a4b;
-$dark_gray: #889aa4;
-$light_gray: #eee;
-
-.register-container {
-    min-height: 100%;
-    width: 100%;
-    background-color: $bg;
-    overflow: hidden;
-
-    .welcome-plan-banner {
-        width: 520px;
-        max-width: calc(100% - 70px);
-        margin: 60px auto 0;
-        padding: 14px 16px;
-        border-radius: 10px;
-        border: 1px solid rgba(64, 158, 255, 0.3);
-        background: rgba(64, 158, 255, 0.06);
-    }
-
-    .welcome-plan-label {
-        margin: 0 0 4px;
-        font-size: 15px;
-        font-weight: 700;
-        color: $light_gray;
-    }
-
-    .welcome-plan-desc {
-        margin: 0 0 10px;
-        font-size: 13px;
-        color: $dark_gray;
-        line-height: 1.6;
-    }
-
-    .welcome-plan-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .welcome-tag {
-        padding: 2px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        background: rgba(64, 158, 255, 0.15);
-        color: #6db8ff;
-        border: 1px solid rgba(64, 158, 255, 0.25);
-    }
-
-    .register-form {
-        position: relative;
-        width: 520px;
-        max-width: 100%;
-        padding: 60px 35px 0;
-        margin: 0 auto;
-        overflow: hidden;
-    }
-
-    .title-container {
-        .title {
-            font-size: 26px;
-            color: $light_gray;
-            margin: 0 auto 40px;
-            text-align: center;
-            font-weight: bold;
-        }
-    }
-
-    /* 邮箱 + 发送按钮同行 */
-    .input-row {
-        display: flex;
-        gap: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(0, 0, 0, 0.1);
-        border-radius: 5px;
-        overflow: hidden;
-        margin-bottom: 20px;
-
-        .el-input {
-            flex: 1;
-        }
-
-        .send-btn {
-            flex-shrink: 0;
-            height: 47px;
-            border-radius: 0 5px 5px 0;
-            white-space: nowrap;
-        }
-    }
-
-    /* 验证码区域 */
-    .code-section {
-        .code-hint {
-            font-size: 13px;
-            color: $dark_gray;
-            margin-bottom: 14px;
-            text-align: center;
-        }
-
-        .code-boxes {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .code-box {
-            width: 44px;
-            height: 52px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 8px;
-            background: rgba(0, 0, 0, 0.2);
-            color: $light_gray;
-            font-size: 22px;
-            font-weight: bold;
-            text-align: center;
-            outline: none;
-            caret-color: transparent;
-            transition: border-color 0.2s;
-
-            &:focus {
-                border-color: #409eff;
-            }
-        }
-    }
-
-    .extra-links {
-        margin-top: 20px;
-        text-align: center;
-
-        .extra-link {
-            color: #00e0ff;
-            font-size: 14px;
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-    }
-}
-
-/* 淡入动效 */
-.fade-enter-active,
-.fade-leave-active {
-    transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-    transform: translateY(-8px);
-}
-
-/* 成功弹窗 */
-.tg-popup {
-    text-align: center;
-    padding: 10px 10px 20px;
-}
-
-.success-icon {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #3b4b61, #1f2a38);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: white;
-    font-size: 34px;
-    font-weight: bold;
-    line-height: 70px;
-    margin: 0 auto 20px;
-    animation: popIn 0.4s ease-out;
-}
-
-.tg-title {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 20px;
-    color: #fff;
-}
-
-.tg-button-row {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.redirect-text {
-    margin-top: 16px;
-    font-size: 14px;
-    color: #5a6d7a;
-}
-
-@keyframes popIn {
-    0% { transform: scale(0.5); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-}
-
-/* 右下角 Telegram 浮动按钮 */
-.telegram-float {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: #229ed9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    box-shadow: 0 8px 25px rgba(34, 158, 217, 0.45);
-    transition: all 0.3s ease;
-    z-index: 9999;
-
-    &:hover { transform: scale(1.08); }
-
-    .icon {
-        width: 26px;
-        height: 26px;
-    }
+<style lang="scss">
+.el-dialog.register-success-dialog {
+    --el-color-primary: #6d4ce8;
+    width: min(420px, calc(100vw - 32px));
+    padding: 28px;
+    border-radius: 20px;
+    .el-dialog__title { color: #4e4267; font-size: 16px; }
+    .register-success { text-align: center; padding: 16px 0 0; }
+    .success-icon { height: 64px; width: 64px; border-radius: 50%; background: #e9f8ef; color: #36a16f; font-size: 30px; display: grid; place-items: center; margin: 0 auto 22px; }
+    h2 { color: #332941; font-size: 20px; line-height: 1.6; margin: 0 0 24px; }
+    .el-button { width: 100%; height: 46px; border-radius: 10px; }
+    p { color: #93889f; font-size: 12px; line-height: 1.7; margin: 18px 0 0; }
 }
 </style>

@@ -1,42 +1,47 @@
 <template>
-    <div class="free-page">
-        <div class="info-page">
-            <div class="card">
-                <h2>{{ $t('user.free.title') }}</h2>
-
-                <p>{{ $t('user.free.tip1') }}</p>
-                <p>{{ $t('user.free.tip2') }}</p>
-                <p>{{ $t('user.free.tip3') }}</p>
-                <p>{{ $t('user.free.tip4') }}</p>
-                <p>{{ $t('user.free.tip5') }}</p>
-                <p>{{ $t('user.free.tip6') }}</p>
-                <p>{{ $t('user.free.tip7') }}</p>
-
-                <div class="divider"></div>
+    <main class="free-page">
+        <header class="free-header page-width">
+            <router-link class="free-brand" to="/free"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} ↗</router-link></nav>
+        </header>
+        <div class="page-width free-content">
+            <section class="free-hero">
+                <div class="hero-copy"><span class="hero-eyebrow">EXPLORE WITH PP</span><h1>{{ $t('freePage.headline') }}<br /><span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
+                <div class="hero-visual" aria-hidden="true"><div class="hero-orbit"></div><brand-logo alt="" /><div class="hero-badge"><svg-icon icon-class="free" /><div><strong>{{ $t('freePage.trialBadge') }}</strong><span>{{ $t('freePage.trialBadgeHint') }}</span></div></div></div>
+            </section>
+            <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
+            <section id="free-access" class="access-section">
+                <div class="section-heading"><div><span class="section-kicker">QUICK START</span><h2>{{ $t('freePage.accessTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.accessHint') }}</span></div>
+                <div v-if="freeLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
+                <div v-else-if="freeError" class="load-state error-state" role="alert"><p>{{ $t('user.free.fetchFail') }}</p><el-button @click="getFreeUserInfo">{{ $t('freePage.retry') }}</el-button></div>
+                <div v-else class="access-grid">
+                    <div class="access-primary">
                 <div class="trial-card">
                     <p class="subtitle">{{ $t('user.free.trialTitle') }}</p>
                     <p class="trial-description">
                         {{ $t('user.free.trialDescription') }}
                     </p>
                     <div v-if="trialLink" class="link-row trial-row">
-                        <p
+                        <button type="button"
                             class="link-text trial-link-text"
                             @click="copyText(trialLink)"
                         >
                             {{ trialLink }}
-                        </p>
+                        </button>
                         <div class="link-actions">
                             <el-button
                                 class="link-action"
+                                    :aria-label="$t('freePage.copyTrial')"
                                 type="primary"
                                 plain
                                 size="small"
                                 @click="handleTrialClick"
                             >
-                                {{ $t('user.free.trialStart') }}
+                                {{ $t('freePage.copyTrial') }}
                             </el-button>
                             <el-button
                                 class="link-action"
+                                    :aria-label="$t('user.info.qrcode')"
                                 type="info"
                                 plain
                                 size="small"
@@ -51,6 +56,7 @@
                             </el-button>
                             <el-button
                                 class="link-action"
+                                    :aria-label="$t('user.info.openLink')"
                                 type="success"
                                 plain
                                 size="small"
@@ -77,7 +83,6 @@
                     </p>
                 </div>
 
-                <div class="divider"></div>
                 <div class="tutorial-card">
                     <p class="subtitle">{{ $t('user.free.tutorialTitle') }}</p>
                     <div
@@ -88,15 +93,16 @@
                             {{ $t('user.free.subscriptionAddress') }}
                         </p>
                         <div class="link-row">
-                            <p
+                            <button type="button"
                                 class="link-text"
                                 @click="copyText(subscribeUrl)"
                             >
                                 {{ subscribeUrl }}
-                            </p>
+                            </button>
                             <div class="link-actions">
                                 <el-button
                                     class="link-action"
+                                    :aria-label="$t('user.info.qrcode')"
                                     type="primary"
                                     plain
                                     size="small"
@@ -111,6 +117,7 @@
                                 </el-button>
                                 <el-button
                                     class="link-action"
+                                    :aria-label="$t('user.info.openLink')"
                                     type="info"
                                     plain
                                     size="small"
@@ -127,8 +134,9 @@
                         </div>
                     </div>
                     <div class="tutorial-platform-row">
-                        <div
+                        <button type="button"
                             class="tutorial-platform-btn"
+                            :aria-pressed="activeTutorial === 'ios'"
                             :class="{ active: activeTutorial === 'ios' }"
                             @click="
                                 activeTutorial =
@@ -136,9 +144,10 @@
                             "
                         >
                             {{ $t('user.free.tutorialTabIos') }}
-                        </div>
-                        <div
+                        </button>
+                        <button type="button"
                             class="tutorial-platform-btn"
+                            :aria-pressed="activeTutorial === 'windows'"
                             :class="{ active: activeTutorial === 'windows' }"
                             @click="
                                 activeTutorial =
@@ -148,9 +157,10 @@
                             "
                         >
                             {{ $t('user.free.tutorialTabWindows') }}
-                        </div>
-                        <div
+                        </button>
+                        <button type="button"
                             class="tutorial-platform-btn"
+                            :aria-pressed="activeTutorial === 'android'"
                             :class="{ active: activeTutorial === 'android' }"
                             @click="
                                 activeTutorial =
@@ -160,8 +170,9 @@
                             "
                         >
                             {{ $t('user.free.tutorialTabAndroid') }}
-                        </div>
+                        </button>
                     </div>
+                    <p v-if="!activeTutorial" class="device-hint">{{ $t('freePage.chooseDevice') }}</p>
                     <div v-if="activeTutorial" class="tutorial-panel">
                         <template v-if="activeTutorial === 'ios'">
                             <div class="tutorial-download">
@@ -236,7 +247,7 @@
                                     v-if="tutorialImages.shadowrocket.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(
                                             src, i
                                         ) in tutorialImages.shadowrocket"
@@ -270,7 +281,7 @@
                                     v-if="tutorialImages.stash.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(src, i) in tutorialImages.stash"
                                         :key="i"
                                         :src="src"
@@ -341,7 +352,7 @@
                                     v-if="tutorialImages.v2rayn.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(
                                             src, i
                                         ) in tutorialImages.v2rayn"
@@ -403,7 +414,7 @@
                                     v-if="tutorialImages.clashVerge.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(
                                             src, i
                                         ) in tutorialImages.clashVerge"
@@ -466,7 +477,7 @@
                                     v-if="tutorialImages.v2rayng.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(
                                             src, i
                                         ) in tutorialImages.v2rayng"
@@ -519,7 +530,7 @@
                                     v-if="tutorialImages.clashMeta.length"
                                     class="tutorial-images"
                                 >
-                                    <el-image
+                                    <el-image loading="lazy"
                                         v-for="(
                                             src, i
                                         ) in tutorialImages.clashMeta"
@@ -538,33 +549,15 @@
                     </div>
                 </div>
 
-                <div class="divider"></div>
-                <p class="subtitle">{{ $t('user.free.accountInfo') }}</p>
-                <div class="account-info">
-                    <p>
-                        {{ $t('user.free.password') }}：
-                        <span
-                            class="copy-value"
-                            @click="
-                                account.password && copyText(account.password)
-                            "
-                        >
-                            {{ account.password || '-' }}
-                        </span>
-                    </p>
-                    <p>
-                        {{ $t('user.free.traffic') }}：{{ account.used }} /
-                        {{ account.quota }}
-                    </p>
-                    <p>
-                        {{ $t('user.free.expiryDate') }}：{{
-                            account.expiryDate || '-'
-                        }}
-                    </p>
+                    </div>
+                    <aside class="account-panel">
+                        <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
+                        <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
+                        <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
+                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} ↗</router-link>
+                    </aside>
                 </div>
-
-                <div class="divider"></div>
-                <p class="node-title">{{ $t('user.free.nodeLinks') }}</p>
+                <details v-if="!freeLoading && !freeError" class="nodes-details"><summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
                 <div class="links">
                     <div
                         v-for="(link, index) in links"
@@ -573,12 +566,13 @@
                     >
                         <p>{{ getLinkLabel(link, index) }}</p>
                         <div class="link-row">
-                            <p class="link-text" @click="copyText(link)">
+                            <button type="button" class="link-text" @click="copyText(link)">
                                 {{ link }}
-                            </p>
+                            </button>
                             <div class="link-actions">
                                 <el-button
                                     class="link-action"
+                                    :aria-label="$t('user.info.qrcode')"
                                     type="primary"
                                     plain
                                     size="small"
@@ -593,6 +587,7 @@
                                 </el-button>
                                 <el-button
                                     class="link-action"
+                                    :aria-label="$t('user.info.openLink')"
                                     type="info"
                                     plain
                                     size="small"
@@ -613,13 +608,20 @@
                     </p>
                 </div>
 
-                <div class="divider"></div>
-                <p class="subtitle">{{ $t('user.free.planListTitle') }}</p>
+                </details>
+            </section>
+            <section id="free-plans" class="plans-section"><div class="section-heading"><div><span class="section-kicker">FIND YOUR PLAN</span><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
+                <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
+                <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
+                <template v-else>
                 <div v-if="paidPlans.length > 0" class="plan-grid">
                     <div
                         v-for="plan in paidPlans"
                         :key="plan.name"
                         class="plan-card"
+                        role="button" tabindex="0"
+                        @keydown.enter.prevent="openPlanDialog(plan)"
+                        @keydown.space.prevent="openPlanDialog(plan)"
                         @click="openPlanDialog(plan)"
                     >
                         <p class="plan-label">{{ getPlanLabel(plan) }}</p>
@@ -637,29 +639,18 @@
                             {{ $t('user.free.planTraffic') }}:
                             {{ plan.total_data_gb }}GB
                         </p>
+                        <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
                     </div>
                 </div>
                 <p v-else class="empty-text">
                     {{ $t('user.free.emptyPlans') }}
                 </p>
 
-                <div class="divider"></div>
-                <p class="subtitle">{{ $t('user.free.cta') }}</p>
-
-                <div class="action-buttons">
-                    <el-button type="primary" plain @click="goLogin">{{
-                        $t('user.free.login')
-                    }}</el-button>
-                    <el-button
-                        class="join-group-btn"
-                        type="success"
-                        @click="openTelegramChannel"
-                        >{{ $t('user.free.telegramChannel') }}</el-button
-                    >
-                </div>
-            </div>
+                </template>
+            </section>
+            <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} ↗</a></section>
+            <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram ↗</button></footer>
         </div>
-
         <el-dialog
             class="qrcode-dialog"
             title=""
@@ -692,6 +683,9 @@
                         v-for="plan in paidPlans"
                         :key="`dialog-${plan.name}`"
                         class="plan-card"
+                        role="button" tabindex="0"
+                        @keydown.enter.prevent="openPlanDialog(plan)"
+                        @keydown.space.prevent="openPlanDialog(plan)"
                         @click="openPlanDialog(plan)"
                     >
                         <p class="plan-label">{{ getPlanLabel(plan) }}</p>
@@ -709,6 +703,7 @@
                             {{ $t('user.free.planTraffic') }}:
                             {{ plan.total_data_gb }}GB
                         </p>
+                        <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
                     </div>
                 </div>
                 <p v-else class="empty-text">
@@ -894,13 +889,15 @@
                 </template>
             </div>
         </el-dialog>
-    </div>
+    </main>
 </template>
 
 <script>
+import BrandLogo from '@/components/BrandLogo'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
 import { freeUserInfo } from '@/api/user'
+import { useSettingsStore } from '@/store/settings'
 import { readableBytes } from '@/utils/common'
 import { Grid, Link as LinkIcon } from '@element-plus/icons-vue'
 import QRCode from 'easyqrcodejs'
@@ -912,12 +909,18 @@ const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default {
     name: 'FreePage',
+    setup() { return { settingsStore: useSettingsStore() } },
     components: {
+        BrandLogo,
         Grid,
         LinkIcon,
     },
     data() {
         return {
+            freeLoading: true,
+            freeError: false,
+            plansLoading: true,
+            plansError: false,
             activeTutorial: null,
             subscribeUrl: '',
             links: [],
@@ -977,7 +980,15 @@ export default {
         this.getFreeUserInfo()
         this.getPlanList()
     },
+    beforeUnmount() {
+        this.stopOrderPolling()
+        clearInterval(this.planResendTimer)
+    },
     watch: {
+        pageTitle: {
+            immediate: true,
+            handler(title) { if (this.$route.path === '/free') document.title = title },
+        },
         planDialogVisible(newVal) {
             if (!newVal) {
                 this.stopOrderPolling()
@@ -994,6 +1005,14 @@ export default {
         },
     },
     methods: {
+        toggleLanguage() {
+            const language = this.$i18n.locale === 'zh' ? 'en' : 'zh'
+            this.$i18n.locale = language
+            localStorage.setItem('language', language)
+        },
+        scrollToSection(id) {
+            document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'auto' })
+        },
         decodeBase64(text) {
             if (!text) {
                 return ''
@@ -1008,16 +1027,17 @@ export default {
             try {
                 await navigator.clipboard.writeText(text)
                 ElMessage.success(this.$t('user.info.copySuccess'))
+                return true
             } catch (error) {
                 ElMessage.error(this.$t('user.info.copyFail'))
+                return false
             }
         },
-        handleTrialClick() {
+        async handleTrialClick() {
             if (!this.trialLink) {
                 return
             }
-            this.copyText(this.trialLink)
-            this.trialUsed = true
+            this.trialUsed = await this.copyText(this.trialLink)
         },
         buildSubscribeUrl(username, encodedPassword) {
             if (!username || !encodedPassword) {
@@ -1090,12 +1110,15 @@ export default {
             return selected || zhDesc || enDesc || ''
         },
         async getFreeUserInfo() {
+            this.freeLoading = true
+            this.freeError = false
             try {
                 const result = await freeUserInfo()
                 if (result.code !== 200 || result.message !== 'success') {
                     ElMessage.error(
                         result.message || this.$t('user.free.fetchFail'),
                     )
+                    this.freeError = true
                     return
                 }
                 const data = result.data || {}
@@ -1125,18 +1148,26 @@ export default {
                     expiryDate: userinfo.ExpiryDate || '',
                 }
             } catch (error) {
-                ElMessage.error(this.$t('user.free.fetchFail'))
+                this.freeError = true
+            } finally {
+                this.freeLoading = false
             }
         },
         async getPlanList() {
+            this.plansLoading = true
+            this.plansError = false
             try {
                 const result = await planList()
                 if (result.code !== 200 || result.message !== 'success') {
+                    this.plansError = true
                     return
                 }
                 this.plans = Array.isArray(result.data) ? result.data : []
             } catch (error) {
                 this.plans = []
+                this.plansError = true
+            } finally {
+                this.plansLoading = false
             }
         },
         openPlanListDialog() {
@@ -1288,7 +1319,7 @@ export default {
             }
         },
         openTelegramChannel() {
-            window.open('https://t.me/trojan100', '_blank')
+            window.open('https://t.me/trojan100', '_blank', 'noopener,noreferrer')
         },
         showQRCode(url) {
             this.shareLink = url
@@ -1316,7 +1347,7 @@ export default {
         },
         openLink(url) {
             if (!url) return
-            window.open(url, '_blank')
+            window.open(url, '_blank', 'noopener,noreferrer')
         },
         openClash(url) {
             if (!url) return
@@ -1382,6 +1413,7 @@ export default {
         },
     },
     computed: {
+        pageTitle() { return `${this.settingsStore.docTitle || 'PP'} · ${this.$t('user.free.entry')}` },
         isFailedOrderState() {
             const state = this.orderPollingState
             return (
@@ -1432,7 +1464,15 @@ export default {
 .free-page {
     min-height: 100%;
     width: 100%;
-    background-color: #2d3a4b;
+    background-color: #f7f8fc;
+    color: #302c46;
+    --el-color-primary: #6d4ce8;
+    --el-color-primary-light-3: #947aef;
+    --el-color-primary-light-5: #b6a3f4;
+    --el-color-primary-light-7: #d6caf9;
+    --el-color-primary-light-8: #e3dbfb;
+    --el-color-primary-light-9: #f1edfd;
+    --el-color-primary-dark-2: #583ac7;
     overflow-x: hidden;
 }
 
@@ -2166,4 +2206,125 @@ export default {
         transform: rotate(360deg);
     }
 }
+.page-width { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
+.free-header { padding: 26px 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.free-brand { display: flex; gap: 10px; align-items: center; font-size: 23px; font-weight: 750; letter-spacing: -.5px; }
+.free-header nav { display: flex; align-items: center; gap: 25px; font-size: 13px; color: #6b637e; }
+.language-button { font: inherit; font-size: 12px; background: transparent; color: #7d748e; border: 0; cursor: pointer; padding: 8px 0; }
+.free-header .nav-register { background: #6d4ce8; padding: 11px 18px; border-radius: 9px; color: white; }
+.free-hero { margin: 16px 0 30px; display: grid; grid-template-columns: 1.3fr 1fr; padding: 52px 54px; border: 1px solid #e8e0f8; border-radius: 26px; background: radial-gradient(ellipse at 80% 50%, #ddcffb99, transparent 70%), #f0ecfb; overflow: hidden; }
+.hero-eyebrow, .section-kicker { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #9988ba; }
+.hero-copy h1 { margin: 22px 0 18px; font-size: clamp(30px, 3.4vw, 45px); line-height: 1.45; letter-spacing: -1.5px; }
+.hero-copy h1 span { color: #6d4ce8; }
+.hero-copy > p { font-size: 14px; color: #81758f; line-height: 1.9; max-width: 410px; margin: 0; }
+.hero-actions { display: flex; align-items: center; gap: 24px; margin: 28px 0 22px; font-size: 13px; }
+.primary-link { display: inline-flex; align-items: center; gap: 24px; padding: 15px 20px; background: #6d4ce8; border-radius: 10px; color: white; box-shadow: 0 8px 20px #6d4ce820; }
+.primary-link:hover { background: #5e3cd6; }
+.secondary-link { color: #7c6b99; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #a091b2; font-size: 11px; }
+.hero-visual { position: relative; display: grid; place-items: center; min-height: 270px; }
+.hero-visual > img { width: 142px; height: 142px; transform: rotate(-12deg); z-index: 1; filter: drop-shadow(0 24px 28px #6d4ce82b); }
+.hero-orbit { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 1px solid #c8b6e75c; box-shadow: 0 0 0 35px #ffffff18, 0 0 0 70px #ffffff12; }
+.hero-badge { position: absolute; bottom: 12px; right: 8px; padding: 15px 20px; border-radius: 15px; background: #ffffffed; box-shadow: 0 8px 20px #60418c0b; z-index: 2; display: flex; gap: 14px; align-items: center; }
+.hero-badge > .svg-icon { font-size: 25px; color: #8b66e6; }
+.hero-badge div { display: flex; flex-direction: column; gap: 5px; }
+.hero-badge strong { font-size: 17px; color: #5c447b; }
+.hero-badge span { font-size: 11px; color: #a294b1; }
+.quick-steps { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; margin: 32px 0 52px; gap: 24px; }
+.quick-steps li { display: flex; gap: 15px; padding: 0 14px; }
+.quick-steps li > span { color: #b6a6d1; font-size: 22px; font-weight: 650; line-height: 1.2; }
+.quick-steps strong { font-size: 13px; font-weight: 600; color: #655875; }
+.quick-steps p { font-size: 11px; line-height: 1.8; color: #a094ad; margin: 7px 0 0; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.section-heading h2 { font-size: 24px; letter-spacing: -.5px; margin: 10px 0 0; }
+.section-caption { font-size: 12px; color: #a397b0; line-height: 1.7; }
+.access-section, .plans-section { scroll-margin-top: 24px; margin-bottom: 48px; }
+.access-grid { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 22px; align-items: start; }
+.access-primary { min-width: 0; }
+.trial-card { padding: 25px; border-radius: 17px; background: #fff; border: 1px solid #e7dff5; margin-bottom: 20px; }
+.trial-card .subtitle { font-size: 17px; color: #594370; }
+.trial-description, .trial-note { line-height: 1.9; color: #95859f; }
+.trial-row { margin: 18px 0; padding: 12px; border: 1px solid #ede7f5; background: #faf8fd; border-radius: 10px; flex-wrap: wrap; }
+.trial-row .link-text { width: 100%; }
+.trial-row .link-actions { margin-left: 0; }
+.tutorial-card { padding: 25px; border-radius: 17px; background: white; border-color: #eae5f2; }
+.tutorial-card > .subtitle { font-size: 17px; margin-bottom: 20px; }
+.tutorial-platform-row { gap: 8px; border: 0; padding: 5px; border-radius: 10px; background: #f6f3fb; }
+.tutorial-platform-btn { border: 0; background: transparent; border-radius: 7px; padding: 11px 4px; font-family: inherit; }
+.tutorial-platform-btn.active { background: white; color: #6d4ce8; box-shadow: 0 2px 8px #4a325c0a; }
+.tutorial-download, .tutorial-client { background: #fcfbfe; border-color: #eeebf5; }
+.account-panel { border-radius: 17px; border: 1px solid #eae5f2; background: white; padding: 24px; }
+.account-heading { display: flex; align-items: center; gap: 10px; color: #6d4ce8; }
+.account-heading h3 { color: #655176; font-size: 15px; margin: 0; }
+.account-metrics { margin: 24px 0; }
+.account-metrics > div { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #f0ebf5; }
+.account-metrics dt { font-size: 11px; color: #a191ae; margin-bottom: 9px; }
+.account-metrics dd { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.account-metrics dd > span { color: #b0a3bb; font-weight: 400; }
+.password-copy { background: transparent; border: 0; font: inherit; color: #76648f; cursor: pointer; padding: 0; text-align: left; word-break: break-all; }
+.password-copy span { display: inline-block; color: #a899bb; font-size: 10px; margin-left: 8px; }
+.account-note { display: flex; gap: 10px; color: #a295af; }
+.account-note .svg-icon { flex-shrink: 0; margin-top: 3px; }
+.account-note p { font-size: 11px; line-height: 1.9; margin: 0; }
+.account-register { display: block; margin-top: 24px; padding: 12px; border: 1px solid #e8dff5; border-radius: 9px; color: #806299; text-align: center; font-size: 12px; }
+.nodes-details { margin-top: 20px; padding: 20px 24px; border: 1px solid #eae5f2; background: white; border-radius: 15px; }
+.nodes-details summary { cursor: pointer; color: #83708f; font-size: 13px; }
+.nodes-details summary span { font-size: 11px; background: #f1ecf9; color: #a08bb7; padding: 3px 8px; border-radius: 5px; margin-left: 8px; }
+.nodes-details .links { margin-top: 22px; }
+.link-text { display: block; background: none; padding: 0; border: 0; font: inherit; font-size: 12px; text-align: left; line-height: 1.8; min-width: 0; flex: 1; overflow-wrap: anywhere; color: #82679f; }
+.link-actions { opacity: 1; pointer-events: auto; transform: none; flex-shrink: 0; gap: 6px; }
+.link-actions .el-button + .el-button { margin-left: 0; }
+.link-actions .el-button { height: 30px; border-radius: 7px; }
+.link-block { border-color: #ede7f4; background: #fbf9fe; }
+.empty-text { font-size: 13px; padding: 14px; color: #a798b3; }
+.load-state { background: white; padding: 45px 20px; text-align: center; border: 1px solid #eae5f2; border-radius: 17px; color: #a08dad; font-size: 13px; line-height: 1.8; }
+.error-state p { margin: 0 0 15px; }
+.plan-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.plan-card { padding: 25px; background: white; border: 1px solid #eae5f2; border-radius: 17px; color: #9988a6; font-size: 12px; }
+.plan-card p { line-height: 1.8; margin: 8px 0; word-break: normal; overflow-wrap: anywhere; }
+.plan-card .plan-label { color: #5e476e; font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+.plan-card .plan-price { font-size: 29px; color: #6d4ce8; margin: 20px 0; }
+.plan-card .plan-desc { line-height: 1.9; min-height: 42px; }
+.plan-card:hover { box-shadow: 0 10px 25px #7751970d; border-color: #b69bde; }
+.help-banner { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 30px 34px; background: #efebf8; border-radius: 18px; margin: 16px 0 32px; }
+.help-banner h2 { font-size: 19px; margin: 0 0 10px; color: #685077; }
+.help-banner p { font-size: 12px; color: #9c89aa; line-height: 1.8; margin: 0; }
+.help-banner a { display: flex; align-items: center; gap: 9px; white-space: nowrap; font-size: 12px; color: #816394; padding: 12px 16px; border-radius: 9px; background: white; }
+.free-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 0 24px; color: #a99ab3; font-size: 11px; }
+.free-footer button { background: transparent; border: 0; font: inherit; color: #9985a8; cursor: pointer; padding: 8px 0; }
+.free-page :is(button, a, summary, [role='button']):focus-visible { outline: 3px solid #b8a0ef; outline-offset: 4px; }
+@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-visual > img { width: 110px; height: 110px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
+@media (max-width: 700px) {
+    .page-width { width: calc(100% - 32px); }
+    .free-header { padding: 20px 0; }
+    .free-header nav { gap: 14px; font-size: 12px; }
+    .free-header .nav-register { padding: 10px 12px; }
+    .free-hero { grid-template-columns: 1fr; padding: 30px 26px; margin-top: 8px; }
+    .hero-visual { display: none; }
+    .hero-copy h1 { font-size: 31px; }
+    .hero-copy > p { font-size: 13px; }
+    .hero-actions { gap: 20px; font-size: 12px; }
+    .hero-tags { font-size: 10px; }
+    .quick-steps { grid-template-columns: 1fr; gap: 22px; margin: 30px 0 40px; }
+    .quick-steps li { padding: 0 8px; }
+    .quick-steps p { margin: 4px 0 0; }
+    .section-heading { flex-direction: column; align-items: start; gap: 12px; }
+    .section-heading h2 { font-size: 22px; }
+    .access-grid { grid-template-columns: 1fr; }
+    .account-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+    .account-metrics > div:last-child { grid-column: 1 / -1; }
+    .trial-card, .tutorial-card { padding: 21px; }
+    .trial-card .subtitle { line-height: 1.7; }
+    .link-row { flex-wrap: wrap; }
+    .link-text { flex-basis: 100%; white-space: normal; }
+    .link-actions { margin-left: 0; margin-top: 8px; }
+    .help-banner { flex-direction: column; align-items: start; padding: 25px; }
+    .plan-grid { grid-template-columns: 1fr; }
+    .access-section, .plans-section { margin-bottom: 36px; }
+    :deep(.el-input__inner) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } .plan-card:hover { transform: none; } }
+
+.device-hint { color: #a192b0; font-size: 12px; text-align: center; line-height: 1.8; padding: 12px 0 0; }
+.plan-select { display: block; padding-top: 18px; margin-top: 18px; border-top: 1px solid #f0eaf6; font-size: 12px; color: #9775ba; }
 </style>

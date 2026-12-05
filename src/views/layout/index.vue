@@ -46,6 +46,7 @@ export default {
         },
         classObj() {
             return {
+                'dashboard-theme': this.$route.path === '/dashboard',
                 hideSidebar: !this.sidebar.opened,
                 openSidebar: this.sidebar.opened,
                 withoutAnimation: this.sidebar.withoutAnimation,
@@ -119,5 +120,20 @@ export default {
 
 .mobile .fixed-header {
     width: 100%;
+}
+
+.dashboard-theme {
+    background: #f7f8fc;
+    .main-container { min-height: 100vh; background: #f7f8fc; }
+    :deep(.sidebar-container) { background: #fff !important; border-right: 1px solid #eee8f5; }
+    :deep(.sidebar-container .el-menu),
+    :deep(.sidebar-container .customer-entry) { background: #fff !important; }
+    :deep(.sidebar-container .el-menu-item),
+    :deep(.sidebar-container .customer-entry) { color: #9581a7 !important; }
+    :deep(.sidebar-container .el-menu-item:hover),
+    :deep(.sidebar-container .customer-entry:hover) { background: #faf7ff !important; color: #8860c6 !important; }
+    :deep(.sidebar-container .el-menu-item.is-active) { background: #f1ebfc !important; color: #8052c5 !important; }
+    :deep(.sidebar-container .customer-entry) { border-color: #eee8f5; }
+    :deep(.navbar) { background: #fff; box-shadow: 0 1px 0 #eee8f5; }
 }
 </style>

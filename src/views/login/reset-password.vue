@@ -1,90 +1,33 @@
 <template>
-    <div class="reset-container">
-        <el-form class="reset-form" @submit.prevent>
-            <div class="title-container">
-                <h3 class="title">{{ $t('resetPassword.title') }}</h3>
-                <p class="subtitle">{{ $t('resetPassword.subtitle') }}</p>
-            </div>
-
-            <!-- token 无效 -->
-            <div v-if="tokenInvalid" class="invalid-token">
-                <p class="invalid-msg">
-                    {{ $t('resetPassword.tokenInvalid') }}
-                </p>
-                <router-link class="extra-link" to="/login">
-                    {{ $t('verify.goLogin') }}
-                </router-link>
-            </div>
-
-            <!-- 表单 -->
-            <template v-else>
-                <el-form-item :class="{ 'is-error': passwordFormatError }">
-                    <span class="svg-container">
-                        <svg-icon icon-class="password" />
-                    </span>
-                    <el-input
-                        ref="password"
-                        v-model="form.password"
-                        :type="showPass ? 'text' : 'password'"
-                        :placeholder="$t('resetPassword.newPassword')"
-                        @keyup.enter="handleSubmit"
-                    />
-                    <span class="show-pwd" @click="showPass = !showPass">
-                        <svg-icon :icon-class="showPass ? 'eye-open' : 'eye'" />
-                    </span>
+    <main class="login-page reset-page">
+        <header class="login-header"><router-link class="brand" to="/login"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link><router-link class="back-link" to="/login">← {{ $t('recovery.backToLogin') }}</router-link></header>
+        <section class="reset-card">
+            <div class="reset-icon" aria-hidden="true"><svg-icon icon-class="password" /></div>
+            <div class="form-heading"><span class="section-label">ACCOUNT RECOVERY</span><h1>{{ $t('resetPassword.title') }}</h1><p>{{ $t('resetPassword.subtitle') }}</p></div>
+            <div v-if="tokenInvalid" class="reset-status" role="alert"><p>{{ $t('resetPassword.tokenInvalid') }}</p><router-link to="/login">{{ $t('recovery.backToLogin') }} →</router-link></div>
+            <div v-else-if="completed" class="reset-status success" role="status"><p>{{ $t('resetPassword.success') }}</p><router-link to="/login">{{ $t('verify.goLogin') }} →</router-link></div>
+            <el-form v-else class="login-form" label-position="top" @submit.prevent="handleSubmit">
+                <el-form-item :label="$t('resetPassword.newPassword')" :error="passwordFormatError ? $t('passError') : undefined">
+                    <el-input ref="password" v-model="form.password" :type="showPass ? 'text' : 'password'" :placeholder="$t('resetPassword.newPassword')" autocomplete="new-password" :disabled="loading"><template #prefix><svg-icon icon-class="password" /></template><template #suffix><button type="button" class="password-toggle" :aria-label="showPass ? $t('hidePassword') : $t('showPassword')" :aria-pressed="showPass" @click="showPass = !showPass"><svg-icon :icon-class="showPass ? 'eye-open' : 'eye'" /></button></template></el-input>
                 </el-form-item>
-                <p v-if="passwordFormatError" class="field-tip error-tip">
-                    {{ $t('passError') }}
-                </p>
-                <p v-else class="field-tip hint-tip">
-                    {{ $t('resetPassword.passwordHint') }}
-                </p>
-
-                <el-form-item :class="{ 'is-error': passwordMismatch }">
-                    <span class="svg-container">
-                        <svg-icon icon-class="password" />
-                    </span>
-                    <el-input
-                        v-model="form.confirmPassword"
-                        :type="showConfirm ? 'text' : 'password'"
-                        :placeholder="$t('resetPassword.confirmPassword')"
-                        @keyup.enter="handleSubmit"
-                    />
-                    <span class="show-pwd" @click="showConfirm = !showConfirm">
-                        <svg-icon
-                            :icon-class="showConfirm ? 'eye-open' : 'eye'"
-                        />
-                    </span>
+                <p class="password-hint">{{ $t('resetPassword.passwordHint') }}</p>
+                <el-form-item :label="$t('resetPassword.confirmPassword')" :error="passwordMismatch ? $t('passDifferentError') : undefined">
+                    <el-input v-model="form.confirmPassword" :type="showConfirm ? 'text' : 'password'" :placeholder="$t('resetPassword.confirmPassword')" autocomplete="new-password" :disabled="loading"><template #prefix><svg-icon icon-class="password" /></template><template #suffix><button type="button" class="password-toggle" :aria-label="showConfirm ? $t('hidePassword') : $t('showPassword')" :aria-pressed="showConfirm" @click="showConfirm = !showConfirm"><svg-icon :icon-class="showConfirm ? 'eye-open' : 'eye'" /></button></template></el-input>
                 </el-form-item>
-                <p v-if="passwordMismatch" class="field-tip error-tip">
-                    {{ $t('passDifferentError') }}
-                </p>
-
-                <el-button
-                    type="primary"
-                    style="width: 100%; margin-bottom: 20px; margin-left: 0"
-                    :loading="loading"
-                    :disabled="!canSubmit"
-                    @click="handleSubmit"
-                >
-                    {{ $t('resetPassword.submit') }}
-                </el-button>
-
-                <div class="extra-links">
-                    <router-link class="extra-link" to="/login">
-                        {{ $t('verify.goLogin') }}
-                    </router-link>
-                </div>
-            </template>
-        </el-form>
-    </div>
+                <el-button type="primary" class="login-submit" native-type="submit" :loading="loading" :disabled="!canSubmit">{{ $t('resetPassword.submit') }}</el-button>
+            </el-form>
+        </section>
+        <footer class="login-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span></footer>
+    </main>
 </template>
 
 <script>
+import BrandLogo from '@/components/BrandLogo'
 import { resetPasswordByToken } from '@/api/email'
 import { useSettingsStore } from '@/store/settings'
 
 export default {
+    components: { BrandLogo },
     name: 'ResetPassword',
 
     setup() {
@@ -103,10 +46,13 @@ export default {
             showPass: false,
             showConfirm: false,
             loading: false,
+            completed: false,
+            redirectTimer: null,
         }
     },
 
     computed: {
+        pageTitle() { return `${this.settingsStore.docTitle || 'PP'} · ${this.$t('resetPassword.title')}` },
         passwordFormatError() {
             if (!this.form.password) return false
             return !/^[a-zA-Z]\w{7,17}$/.test(this.form.password)
@@ -127,20 +73,23 @@ export default {
     },
 
     created() {
-        document.title = this.settingsStore.docTitle
-        this.token = this.$route.query.token || ''
+        this.token = typeof this.$route.query.token === 'string' ? this.$route.query.token : ''
         if (!this.token) {
             this.tokenInvalid = true
         }
     },
 
+    watch: {
+        pageTitle: { immediate: true, handler(title) { if (this.$route.path === '/reset-password') document.title = title } },
+    },
+    beforeUnmount() { clearTimeout(this.redirectTimer) },
     mounted() {
         this.$refs.password?.focus()
     },
 
     methods: {
         async handleSubmit() {
-            if (!this.canSubmit) return
+            if (!this.canSubmit || this.loading || this.tokenInvalid || this.completed) return
             if (this.form.password !== this.form.confirmPassword) {
                 this.$message.error(this.$t('passDifferentError'))
                 return
@@ -153,7 +102,10 @@ export default {
                 const result = await resetPasswordByToken(formData)
                 if (result.message === 'success') {
                     this.$message.success(this.$t('resetPassword.success'))
-                    setTimeout(() => {
+                    this.completed = true
+                    this.form.password = ''
+                    this.form.confirmPassword = ''
+                    this.redirectTimer = setTimeout(() => {
                         this.$router.replace('/login').catch()
                     }, 1500)
                 } else {
@@ -169,145 +121,20 @@ export default {
 }
 </script>
 
-<style lang="scss">
-$bg: #283443;
-$light_gray: #fff;
-
-.reset-container {
-    .el-input {
-        height: 47px;
-        width: 92%;
-        position: static;
-
-        .el-input__wrapper {
-            padding: 0;
-            box-shadow: none;
-        }
-
-        input {
-            background: $bg;
-            border: 0;
-            appearance: none;
-            -webkit-appearance: none;
-            border-radius: 0;
-            padding: 12px 5px 12px 15px;
-            color: $light_gray;
-            height: 47px;
-            caret-color: $light_gray;
-
-            &:-webkit-autofill {
-                box-shadow: 0 0 0px 1000px $bg inset !important;
-                -webkit-text-fill-color: $light_gray !important;
-            }
-        }
-    }
-
-    .el-form-item {
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(0, 0, 0, 0.1);
-        border-radius: 5px;
-        color: #454545;
-    }
-}
-</style>
-
 <style lang="scss" scoped>
-$bg: #2d3a4b;
-$dark_gray: #889aa4;
-$light_gray: #eee;
-
-.reset-container {
-    min-height: 100%;
-    width: 100%;
-    background-color: $bg;
-    overflow: hidden;
-
-    .reset-form {
-        position: relative;
-        width: 520px;
-        max-width: 100%;
-        padding: 160px 35px 0;
-        margin: 0 auto;
-        overflow: hidden;
-    }
-
-    .title-container {
-        margin-bottom: 40px;
-        text-align: center;
-
-        .title {
-            font-size: 26px;
-            color: $light_gray;
-            margin: 0 0 10px;
-            font-weight: bold;
-        }
-
-        .subtitle {
-            font-size: 13px;
-            color: $dark_gray;
-            margin: 0;
-            line-height: 1.6;
-        }
-    }
-
-    .svg-container {
-        padding: 6px 5px 6px 15px;
-        color: $dark_gray;
-        vertical-align: middle;
-        width: 30px;
-        display: inline-block;
-    }
-
-    .show-pwd {
-        position: absolute;
-        right: 10px;
-        top: 7px;
-        font-size: 16px;
-        color: $dark_gray;
-        cursor: pointer;
-        user-select: none;
-    }
-
-    .field-tip {
-        margin: -14px 0 14px;
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .error-tip {
-        color: #f56c6c;
-    }
-    .hint-tip {
-        color: $dark_gray;
-    }
-
-    .el-form-item.is-error {
-        border-color: rgba(245, 108, 108, 0.5);
-    }
-
-    .invalid-token {
-        text-align: center;
-        padding: 20px 0;
-
-        .invalid-msg {
-            color: #f56c6c;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-    }
-
-    .extra-links {
-        text-align: center;
-    }
-
-    .extra-link {
-        color: #00e0ff;
-        font-size: 14px;
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-}
+@use '@/styles/auth.scss';
+.reset-card { width: min(440px, 100%); padding: 36px; margin: auto; background: white; border: 1px solid #e9e3f3; border-radius: 22px; box-shadow: 0 20px 60px #40255c08; }
+.reset-icon { width: 50px; height: 50px; display: grid; place-items: center; font-size: 24px; color: #7952d8; background: #f0eaff; border-radius: 15px; margin-bottom: 24px; }
+.reset-card h1 { font-size: 27px; margin: 12px 0; letter-spacing: -.5px; }
+.password-hint { font-size: 11px; line-height: 1.8; color: #a294b0; margin: 0 0 22px; }
+.reset-card :deep(.el-form-item__error) { position: static; line-height: 1.7; padding-top: 7px; }
+.reset-card :deep(.el-form-item__content) { flex-wrap: wrap; }
+.reset-card .login-submit { margin-top: 12px; }
+.back-link { color: #8d7ca1; font-size: 12px; }
+.reset-status { color: #b07764; line-height: 1.9; font-size: 13px; }
+.reset-status a { color: #7952d8; display: inline-block; margin-top: 12px; }
+.reset-status.success { color: #3a9570; }
+.reset-page .login-header { margin-bottom: 36px; }
+.reset-page .login-footer { margin-top: 36px; }
+@media (max-width: 600px) { .reset-card { padding: 28px 24px; } }
 </style>
