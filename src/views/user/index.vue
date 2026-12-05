@@ -563,18 +563,7 @@
                 </span>
             </template>
         </el-dialog>
-        <el-dialog
-            class="workspace-dialog qrcode-dialog"
-            title=""
-            v-model="qrcodeVisible"
-            width="280px"
-            :show-close="false"
-            :close-on-click-modal="true"
-            @opened="renderQRCode"
-            @close="closeQRCode"
-        >
-            <div id="qrcode" ref="qrcode" class="qrcodeCenter"></div>
-        </el-dialog>
+        <qr-code-dialog v-model="qrcodeVisible" :value="shareLink" @closed="shareLink = ''" />
         <el-dialog
             class="workspace-dialog"
             :title="expiryShow"
@@ -625,6 +614,7 @@
 </template>
 
 <script>
+import QrCodeDialog from '@/components/QrCodeDialog'
 import { cleanData, setQuota } from '@/api/data'
 import { setDomain } from '@/api/trojan'
 import {
@@ -648,9 +638,9 @@ import {
     Scissor,
 } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
-import QRCode from 'easyqrcodejs'
 
 export default {
+    components: { QrCodeDialog },
     name: 'UserIndex', // 添加这一行，定义组件名为 'UserIndex'
     setup() {
         const appStore = useAppStore()
@@ -852,20 +842,7 @@ export default {
             this.shareLink = `trojan://${atob(this.userItem.Password)}@${this.domain}:${this.port}#${remark}`
             this.qrcodeVisible = true
         },
-        renderQRCode() {
-            this.$nextTick(() => {
-                if (!this.$refs.qrcode || !this.shareLink) {
-                    return
-                }
-                this.$refs.qrcode.innerHTML = ''
-                // eslint-disable-next-line
-                new QRCode(this.$refs.qrcode, {
-                    width: 220,
-                    height: 220,
-                    text: this.shareLink,
-                })
-            })
-        },
+
         handleClash() {
             let userInfo = btoa(
                 `{"user": "${this.userItem.Username}", "pass": "${atob(this.userItem.Password)}"}`,
@@ -887,12 +864,7 @@ export default {
                 return text
             }
         },
-        closeQRCode() {
-            if (this.$refs.qrcode) {
-                this.$refs.qrcode.innerHTML = ''
-            }
-            this.shareLink = ''
-        },
+
         calculateDay(day) {
             return dayjs(day).diff(dayjs(dayjs().format('YYYY-MM-DD')), 'day')
         },
@@ -1167,16 +1139,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.qrcodeCenter {
-    text-align: center;
-    word-break: break-all;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
 .user-info-form :deep(.el-form-item) {
     margin-bottom: 12px;
 }

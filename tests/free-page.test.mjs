@@ -10,7 +10,7 @@ const source = readFileSync(new URL('../src/views/user/free.vue', import.meta.ur
     .replace('export default', 'globalThis.component =')
 
 function pageWith(overrides = {}) {
-    const context = vm.createContext({ BrandLogo: {},
+    const context = vm.createContext({ BrandLogo: {}, QrCodeDialog: {}, QrCodeCard: {},
         Grid: {}, LinkIcon: {},
         readableBytes: value => `${value} B`,
         navigator: { clipboard: { writeText: async () => {} } },

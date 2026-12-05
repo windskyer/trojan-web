@@ -67,9 +67,5 @@
   .workspace-dialog .dialog-footer .el-button { margin: 0; padding: 10px 16px; }
 }
 
-.qrcode-dialog.workspace-dialog { padding: 16px; }
-.qrcode-dialog.workspace-dialog .el-dialog__header { display: none; }
-.qrcode-dialog.workspace-dialog .el-dialog__body { padding: 0; display: flex; justify-content: center; }
-.qrcode-dialog img, .qrcode-dialog canvas { max-width: 100%; height: auto; }
 .workspace-dialog .el-input-number { max-width: 100%; }
 #app .dashboard-theme .workspace-page .table-mobile .el-table__cell { padding: 10px 0; }

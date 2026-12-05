@@ -1,597 +1,531 @@
 <template>
     <div class="workspace-page info-page">
-        <workspace-heading section="profile" />
-        <div class="card">
-            <h2>{{ $t('user.info.accountTitle') }}</h2>
-            <div class="divider"></div>
-            <p
-                class="account-copy-row"
-                role="button"
-                tabindex="0"
-                :title="$t('user.info.clickToCopy')"
-                @click="copyText(user.username)"
-                @keydown.enter="copyText(user.username)"
-                @keydown.space.prevent="copyText(user.username)"
-            >
-                <span class="account-copy-content">
-                    <span class="account-copy-label"
-                        >{{ $t('user.info.username') }}:</span
-                    >
-                    <span class="account-copy-value">{{ user.username }}</span>
-                </span>
-                <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
-            </p>
-            <p
-                class="account-copy-row"
-                role="button"
-                tabindex="0"
-                :title="$t('user.info.clickToCopy')"
-                @click="copyText(user.email)"
-                @keydown.enter="copyText(user.email)"
-                @keydown.space.prevent="copyText(user.email)"
-            >
-                <span class="account-copy-content">
-                    <span class="account-copy-label"
-                        >{{ $t('user.info.email') }}:</span
-                    >
-                    <span class="account-copy-value">{{ user.email }}</span>
-                </span>
-                <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
-            </p>
-            <p
-                class="account-copy-row"
-                role="button"
-                tabindex="0"
-                :title="$t('user.info.clickToCopy')"
-                @click="copyText(user.uuid)"
-                @keydown.enter="copyText(user.uuid)"
-                @keydown.space.prevent="copyText(user.uuid)"
-            >
-                <span class="account-copy-content">
-                    <span class="account-copy-label">
-                    <el-icon class="label-icon"><Key /></el-icon>
-                        {{ $t('user.info.uuid') }}:
-                    </span>
-                    <span class="account-copy-value">{{ user.uuid }}</span>
-                </span>
-                <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
-            </p>
-            <p
-                class="account-copy-row"
-                role="button"
-                tabindex="0"
-                :title="$t('user.info.clickToCopy')"
-                @click="copyText(user.tgUsername || '-')"
-                @keydown.enter="copyText(user.tgUsername || '-')"
-                @keydown.space.prevent="copyText(user.tgUsername || '-')"
-            >
-                <span class="account-copy-content">
-                    <span class="account-copy-label"
-                        >{{ $t('user.info.tgUsername') }}:</span
-                    >
-                    <span class="account-copy-value">
-                        {{ user.tgUsername || '-' }}
-                    </span>
-                </span>
-                <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
-            </p>
-            <p
-                class="account-copy-row"
-                role="button"
-                tabindex="0"
-                :title="$t('user.info.clickToCopy')"
-                @click="copyText(user.password)"
-                @keydown.enter="copyText(user.password)"
-                @keydown.space.prevent="copyText(user.password)"
-            >
-                <span class="account-copy-content">
-                    <span class="account-copy-label"
-                        >{{ $t('user.info.linkPassword') }}:</span
-                    >
-                    <span class="account-copy-value">{{ user.password }}</span>
-                </span>
-                <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
-            </p>
-        </div>
-
-        <div class="card">
-            <h2>{{ $t('user.info.trafficTitle') }}</h2>
-            <div class="divider"></div>
-            <p>{{ progressBar }} {{ usedPercent.toFixed(1) }}%</p>
-            <p>
-                {{ $t('user.info.used') }}: {{ formatBytes(user.usedBytes) }} /
-                {{ $t('user.info.total') }}: {{ formatBytes(user.totalBytes) }}
-            </p>
-            <p>
-                {{ $t('user.info.remaining') }}: {{ formatBytes(remainBytes) }}
-            </p>
-        </div>
-
-        <div class="card">
-            <h2>{{ $t('user.info.subscriptionTitle') }}</h2>
-            <div class="divider"></div>
-
-            <div class="link-cards">
-                <div v-if="subscribeUrl" class="link-card">
-                    <p class="link-card-label">
-                        {{ $t('user.free.subscriptionAddress') }}
-                    </p>
-                    <div class="link-row">
-                        <p class="link-text" @click="copyText(subscribeUrl)">
-                            {{ subscribeUrl }}
-                        </p>
-                        <div class="link-actions">
-                            <el-button
-                                class="link-action"
-                                type="primary"
-                                plain
-                                size="small"
-                                @click="showQRCode(subscribeUrl)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.qrcode')"
-                                    placement="top"
-                                >
-                                    <el-icon><Grid /></el-icon>
-                                </el-tooltip>
-                            </el-button>
-                            <el-button
-                                class="link-action"
-                                type="info"
-                                plain
-                                size="small"
-                                @click="openClash(subscribeUrl)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.openLink')"
-                                    placement="top"
-                                >
-                                    <el-icon><LinkIcon /></el-icon>
-                                </el-tooltip>
-                            </el-button>
-                        </div>
-                    </div>
+        <div class="profile-overview">
+            <section class="card account-card">
+                <div class="card-heading">
+                    <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="user" /></span>
+                    <h2>{{ $t('user.info.accountTitle') }}</h2>
                 </div>
-                <div
-                    class="link-card"
-                    v-for="(item, index) in normalizedLinks"
-                    :key="`${item.url}-${index}`"
-                >
-                    <p class="link-card-label">{{ item.name }}</p>
-                    <div class="link-row">
-                        <p class="link-text" @click="copyText(item.url)">
-                            {{ item.url }}
-                        </p>
-                        <div class="link-actions">
-                            <el-button
-                                class="link-action"
-                                type="primary"
-                                plain
-                                size="small"
-                                @click="showQRCode(item.url)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.qrcode')"
-                                    placement="top"
-                                >
-                                    <el-icon><Grid /></el-icon>
-                                </el-tooltip>
-                            </el-button>
-                            <el-button
-                                class="link-action"
-                                type="info"
-                                plain
-                                size="small"
-                                @click="openLink(item.url)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.openLink')"
-                                    placement="top"
-                                >
-                                    <el-icon><LinkIcon /></el-icon>
-                                </el-tooltip>
-                            </el-button>
-                        </div>
-                    </div>
+                <div class="account-fields">
+                    <button
+                        v-for="field in accountFields"
+                        :key="field.key"
+                        type="button"
+                        class="account-copy-row"
+                        :class="{ 'account-field-wide': field.key === 'uuid' }"
+                        :title="$t('user.info.clickToCopy')"
+                        @click="copyText(field.value)"
+                    >
+                        <span class="account-copy-content">
+                            <span class="account-copy-label">{{ field.label }}</span>
+                            <span class="account-copy-value">{{ field.value || '—' }}</span>
+                        </span>
+                        <el-icon class="account-copy-icon"><CopyDocument /></el-icon>
+                    </button>
                 </div>
-                <p
-                    v-if="!subscribeUrl && normalizedLinks.length === 0"
-                    class="empty-text"
-                >
-                    {{ $t('user.info.noLinks') }}
-                </p>
+            </section>
+
+            <div class="card traffic-card">
+                <div class="card-heading">
+                    <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="chart" /></span>
+                    <h2>{{ $t('user.info.trafficTitle') }}</h2>
+                </div>
+                <div class="traffic-summary">
+                    <span>{{ $t('user.info.used') }}</span>
+                    <strong>{{ usedPercent.toFixed(1) }}<small>%</small></strong>
+                </div>
+                <el-progress
+                    :percentage="Math.min(usedPercent, 100)"
+                    :show-text="false"
+                    :stroke-width="8"
+                    :status="usedPercent >= 100 ? 'exception' : undefined"
+                    :aria-label="$t('user.info.trafficTitle')"
+                />
+                <dl class="traffic-details">
+                    <div><dt>{{ $t('user.info.used') }}</dt><dd>{{ formatBytes(user.usedBytes) }}</dd></div>
+                    <div><dt>{{ $t('user.info.total') }}</dt><dd>{{ formatBytes(user.totalBytes) }}</dd></div>
+                    <div><dt>{{ $t('user.info.remaining') }}</dt><dd>{{ formatBytes(remainBytes) }}</dd></div>
+                </dl>
             </div>
         </div>
 
-        <div class="card">
-            <h2>{{ $t('user.free.tutorialTitle') }}</h2>
-            <div class="divider"></div>
-            <div class="tutorial-card">
-                <div
-                    v-if="subscribeUrl"
-                    class="link-block subscribe-block tutorial-subscribe"
-                >
-                    <p class="subscribe-label">
-                        {{ $t('user.free.subscriptionAddress') }}
-                    </p>
-                    <div class="link-row">
-                        <p class="link-text" @click="copyText(subscribeUrl)">
-                            {{ subscribeUrl }}
+        <div class="profile-body">
+            <div class="card subscription-card">
+                <div class="card-heading">
+                    <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="documentation" /></span>
+                    <h2>{{ $t('user.info.subscriptionTitle') }}</h2>
+                </div>
+
+                <div class="link-cards">
+                    <div v-if="subscribeUrl" class="link-card">
+                        <p class="link-card-label">
+                            {{ $t('user.free.subscriptionAddress') }}
                         </p>
-                        <div class="link-actions">
-                            <el-button
-                                class="link-action"
-                                type="primary"
-                                plain
-                                size="small"
-                                @click="showQRCode(subscribeUrl)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.qrcode')"
-                                    placement="top"
+                        <div class="link-row">
+                            <p class="link-text" role="button" tabindex="0" :title="subscribeUrl" @click="copyText(subscribeUrl)" @keydown.enter="copyText(subscribeUrl)" @keydown.space.prevent="copyText(subscribeUrl)">
+                                {{ subscribeUrl }}
+                            </p>
+                            <div class="link-actions">
+                                <el-button class="link-action" type="primary" plain size="small" :title="$t('user.info.clickToCopy')" :aria-label="$t('user.info.clickToCopy')" @click="copyText(subscribeUrl)"><el-icon><CopyDocument /></el-icon></el-button>
+                                <el-button
+                                    class="link-action"
+                                    type="primary"
+                                    plain
+                                    size="small"
+                                    :aria-label="$t('user.info.qrcode')"
+                                    @click="showQRCode(subscribeUrl)"
                                 >
-                                    <el-icon><Grid /></el-icon>
-                                </el-tooltip>
-                            </el-button>
-                            <el-button
-                                class="link-action"
-                                type="info"
-                                plain
-                                size="small"
-                                @click="openClash(subscribeUrl)"
-                            >
-                                <el-tooltip
-                                    :content="$t('user.info.openLink')"
-                                    placement="top"
+                                    <el-tooltip
+                                        :content="$t('user.info.qrcode')"
+                                        placement="top"
+                                    >
+                                        <el-icon><Grid /></el-icon>
+                                    </el-tooltip>
+                                </el-button>
+                                <el-button
+                                    class="link-action"
+                                    type="info"
+                                    plain
+                                    size="small"
+                                    :aria-label="$t('user.info.openLink')"
+                                    @click="openClash(subscribeUrl)"
                                 >
-                                    <el-icon><LinkIcon /></el-icon>
-                                </el-tooltip>
-                            </el-button>
+                                    <el-tooltip
+                                        :content="$t('user.info.openLink')"
+                                        placement="top"
+                                    >
+                                        <el-icon><LinkIcon /></el-icon>
+                                    </el-tooltip>
+                                </el-button>
+                            </div>
                         </div>
                     </div>
+                    <div
+                        class="link-card"
+                        v-for="(item, index) in normalizedLinks"
+                        :key="`${item.url}-${index}`"
+                    >
+                        <p class="link-card-label">{{ item.name }}</p>
+                        <div class="link-row">
+                            <p class="link-text" role="button" tabindex="0" :title="item.url" @click="copyText(item.url)" @keydown.enter="copyText(item.url)" @keydown.space.prevent="copyText(item.url)">
+                                {{ item.url }}
+                            </p>
+                            <div class="link-actions">
+                                <el-button class="link-action" type="primary" plain size="small" :title="$t('user.info.clickToCopy')" :aria-label="$t('user.info.clickToCopy')" @click="copyText(item.url)"><el-icon><CopyDocument /></el-icon></el-button>
+                                <el-button
+                                    class="link-action"
+                                    type="primary"
+                                    plain
+                                    size="small"
+                                    :aria-label="$t('user.info.qrcode')"
+                                    @click="showQRCode(item.url)"
+                                >
+                                    <el-tooltip
+                                        :content="$t('user.info.qrcode')"
+                                        placement="top"
+                                    >
+                                        <el-icon><Grid /></el-icon>
+                                    </el-tooltip>
+                                </el-button>
+                                <el-button
+                                    class="link-action"
+                                    type="info"
+                                    plain
+                                    size="small"
+                                    :aria-label="$t('user.info.openLink')"
+                                    @click="openLink(item.url)"
+                                >
+                                    <el-tooltip
+                                        :content="$t('user.info.openLink')"
+                                        placement="top"
+                                    >
+                                        <el-icon><LinkIcon /></el-icon>
+                                    </el-tooltip>
+                                </el-button>
+                            </div>
+                        </div>
+                    </div>
+                    <p
+                        v-if="!subscribeUrl && normalizedLinks.length === 0"
+                        class="empty-text"
+                    >
+                        {{ $t('user.info.noLinks') }}
+                    </p>
                 </div>
-                <div class="tutorial-platform-row">
-                    <div
-                        class="tutorial-platform-btn"
-                        :class="{ active: activeTutorial === 'ios' }"
-                        @click="
-                            activeTutorial =
-                                activeTutorial === 'ios' ? null : 'ios'
-                        "
-                    >
-                        {{ $t('user.free.tutorialTabIos') }}
+            </div>
+
+            <div class="profile-support">
+                <section class="card expiry-card">
+                    <div class="card-heading">
+                        <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="password" /></span>
+                        <h2>{{ $t('user.info.expiryTitle') }}</h2>
                     </div>
-                    <div
-                        class="tutorial-platform-btn"
-                        :class="{ active: activeTutorial === 'windows' }"
-                        @click="
-                            activeTutorial =
-                                activeTutorial === 'windows' ? null : 'windows'
-                        "
-                    >
-                        {{ $t('user.free.tutorialTabWindows') }}
+                    <div class="expiry-summary" :class="{ urgent: user.expiryDate && remainDays <= 7 }">
+                        <span>{{ $t('user.info.remainingDays') }}</span>
+                        <strong>{{ user.expiryDate ? remainDays : '—' }}<small>{{ $t('user.days') }}</small></strong>
                     </div>
-                    <div
-                        class="tutorial-platform-btn"
-                        :class="{ active: activeTutorial === 'android' }"
-                        @click="
-                            activeTutorial =
-                                activeTutorial === 'android' ? null : 'android'
-                        "
-                    >
-                        {{ $t('user.free.tutorialTabAndroid') }}
+                    <dl class="expiry-date">
+                        <dt>{{ $t('user.info.expiryDate') }}</dt>
+                        <dd>{{ user.expiryDate || '—' }}</dd>
+                    </dl>
+                    <div class="expiry-actions">
+                        <el-button :type="remainDays <= 7 ? 'danger' : 'primary'" @click="scrollToPlans">{{ renewButtonText }}</el-button>
                     </div>
-                </div>
-                <div v-if="activeTutorial" class="tutorial-panel">
-                    <template v-if="activeTutorial === 'ios'">
-                        <div class="tutorial-download">
-                            <p class="tutorial-download-label">
-                                {{ $t('user.free.clientDownloadTitle') }}
-                            </p>
-                            <a
-                                href="https://apps.apple.com/app/id932747118"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{
-                                    $t('user.free.clientDownloadShadowrocket')
-                                }}</a
+                </section>
+
+                <div class="card tutorial-section">
+                    <div class="card-heading">
+                        <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="free" /></span>
+                        <h2>{{ $t('user.free.tutorialTitle') }}</h2>
+                    </div>
+                    <div class="tutorial-card">
+
+                        <div class="tutorial-platform-row">
+                            <button type="button" :aria-pressed="activeTutorial === 'ios'"
+                                class="tutorial-platform-btn"
+                                :class="{ active: activeTutorial === 'ios' }"
+                                @click="
+                                    activeTutorial =
+                                        activeTutorial === 'ios' ? null : 'ios'
+                                "
                             >
-                            <a
-                                href="https://apps.apple.com/app/id1596063299"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{ $t('user.free.clientDownloadStash') }}</a
+                                {{ $t('user.free.tutorialTabIos') }}
+                            </button>
+                            <button type="button" :aria-pressed="activeTutorial === 'windows'"
+                                class="tutorial-platform-btn"
+                                :class="{ active: activeTutorial === 'windows' }"
+                                @click="
+                                    activeTutorial =
+                                        activeTutorial === 'windows' ? null : 'windows'
+                                "
                             >
+                                {{ $t('user.free.tutorialTabWindows') }}
+                            </button>
+                            <button type="button" :aria-pressed="activeTutorial === 'android'"
+                                class="tutorial-platform-btn"
+                                :class="{ active: activeTutorial === 'android' }"
+                                @click="
+                                    activeTutorial =
+                                        activeTutorial === 'android' ? null : 'android'
+                                "
+                            >
+                                {{ $t('user.free.tutorialTabAndroid') }}
+                            </button>
                         </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialShadowrocketTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{
-                                        $t(
-                                            'user.free.tutorialShadowrocketStep2',
-                                        )
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t(
-                                            'user.free.tutorialShadowrocketStep3',
-                                        )
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t(
-                                            'user.free.tutorialShadowrocketStep4',
-                                        )
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t(
-                                            'user.free.tutorialShadowrocketStep5',
-                                        )
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t(
-                                            'user.free.tutorialShadowrocketStep6',
-                                        )
-                                    }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.shadowrocket.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(
-                                        src, i
-                                    ) in tutorialImages.shadowrocket"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="
-                                        tutorialImages.shadowrocket
-                                    "
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
+                        <div v-if="activeTutorial" class="tutorial-panel">
+                            <template v-if="activeTutorial === 'ios'">
+                                <div class="tutorial-download">
+                                    <p class="tutorial-download-label">
+                                        {{ $t('user.free.clientDownloadTitle') }}
+                                    </p>
+                                    <a
+                                        href="https://apps.apple.com/app/id932747118"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{
+                                            $t('user.free.clientDownloadShadowrocket')
+                                        }}</a
+                                    >
+                                    <a
+                                        href="https://apps.apple.com/app/id1596063299"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{ $t('user.free.clientDownloadStash') }}</a
+                                    >
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialShadowrocketTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{
+                                                $t(
+                                                    'user.free.tutorialShadowrocketStep2',
+                                                )
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t(
+                                                    'user.free.tutorialShadowrocketStep3',
+                                                )
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t(
+                                                    'user.free.tutorialShadowrocketStep4',
+                                                )
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t(
+                                                    'user.free.tutorialShadowrocketStep5',
+                                                )
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t(
+                                                    'user.free.tutorialShadowrocketStep6',
+                                                )
+                                            }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.shadowrocket.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(
+                                                src, i
+                                            ) in tutorialImages.shadowrocket"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="
+                                                tutorialImages.shadowrocket
+                                            "
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialStashTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{ $t('user.free.tutorialStashStep2') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialStashStep3') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialStashStep4') }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.stash.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(src, i) in tutorialImages.stash"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="tutorialImages.stash"
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+                            <template v-else-if="activeTutorial === 'windows'">
+                                <div class="tutorial-download">
+                                    <p class="tutorial-download-label">
+                                        {{ $t('user.free.clientDownloadTitle') }}
+                                    </p>
+                                    <a
+                                        href="https://github.com/2dust/v2rayN/releases"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{ $t('user.free.clientDownloadV2rayn') }}</a
+                                    >
+                                    <a
+                                        href="https://github.com/clash-verge-rev/clash-verge-rev/releases"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{
+                                            $t('user.free.clientDownloadClashVergeRev')
+                                        }}</a
+                                    >
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialV2raynTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{ $t('user.free.tutorialV2raynStep2') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2raynStep3') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2raynStep4') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2raynStep5') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2raynStep6') }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.v2rayn.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(src, i) in tutorialImages.v2rayn"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="tutorialImages.v2rayn"
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialClashVergeTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{
+                                                $t('user.free.tutorialClashVergeStep2')
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t('user.free.tutorialClashVergeStep3')
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t('user.free.tutorialClashVergeStep4')
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t('user.free.tutorialClashVergeStep5')
+                                            }}
+                                        </li>
+                                        <li>
+                                            {{
+                                                $t('user.free.tutorialClashVergeStep6')
+                                            }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.clashVerge.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(
+                                                src, i
+                                            ) in tutorialImages.clashVerge"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="
+                                                tutorialImages.clashVerge
+                                            "
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                            </template>
+                            <template v-else-if="activeTutorial === 'android'">
+                                <div class="tutorial-download">
+                                    <p class="tutorial-download-label">
+                                        {{ $t('user.free.clientDownloadTitle') }}
+                                    </p>
+                                    <a
+                                        href="https://github.com/2dust/v2rayNG/releases"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{ $t('user.free.clientDownloadV2rayNG') }}</a
+                                    >
+                                    <a
+                                        href="https://github.com/MetaCubeX/ClashMetaForAndroid/releases"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >{{
+                                            $t('user.free.clientDownloadClashMeta')
+                                        }}</a
+                                    >
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialV2rayNGTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{ $t('user.free.tutorialV2rayNGStep2') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2rayNGStep3') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialV2rayNGStep4') }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.v2rayng.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(src, i) in tutorialImages.v2rayng"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="tutorialImages.v2rayng"
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="tutorial-client">
+                                    <p class="tutorial-client-title">
+                                        {{ $t('user.free.tutorialClashMetaTitle') }}
+                                    </p>
+                                    <ol class="tutorial-steps">
+                                        <li>
+                                            {{ $t('user.free.tutorialClashMetaStep2') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialClashMetaStep3') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialClashMetaStep4') }}
+                                        </li>
+                                        <li>
+                                            {{ $t('user.free.tutorialClashMetaStep5') }}
+                                        </li>
+                                    </ol>
+                                    <div
+                                        v-if="tutorialImages.clashMeta.length"
+                                        class="tutorial-images"
+                                    >
+                                        <el-image
+                                            v-for="(src, i) in tutorialImages.clashMeta"
+                                            :key="i"
+                                            :src="src"
+                                            :preview-src-list="tutorialImages.clashMeta"
+                                            :initial-index="i"
+                                            class="tutorial-img"
+                                            fit="contain"
+                                        />
+                                    </div>
+                                </div>
+                            </template>
                         </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialStashTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{ $t('user.free.tutorialStashStep2') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialStashStep3') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialStashStep4') }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.stash.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(src, i) in tutorialImages.stash"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="tutorialImages.stash"
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
-                        </div>
-                    </template>
-                    <template v-else-if="activeTutorial === 'windows'">
-                        <div class="tutorial-download">
-                            <p class="tutorial-download-label">
-                                {{ $t('user.free.clientDownloadTitle') }}
-                            </p>
-                            <a
-                                href="https://github.com/2dust/v2rayN/releases"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{ $t('user.free.clientDownloadV2rayn') }}</a
-                            >
-                            <a
-                                href="https://github.com/clash-verge-rev/clash-verge-rev/releases"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{
-                                    $t('user.free.clientDownloadClashVergeRev')
-                                }}</a
-                            >
-                        </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialV2raynTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{ $t('user.free.tutorialV2raynStep2') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2raynStep3') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2raynStep4') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2raynStep5') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2raynStep6') }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.v2rayn.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(src, i) in tutorialImages.v2rayn"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="tutorialImages.v2rayn"
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
-                        </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialClashVergeTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{
-                                        $t('user.free.tutorialClashVergeStep2')
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t('user.free.tutorialClashVergeStep3')
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t('user.free.tutorialClashVergeStep4')
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t('user.free.tutorialClashVergeStep5')
-                                    }}
-                                </li>
-                                <li>
-                                    {{
-                                        $t('user.free.tutorialClashVergeStep6')
-                                    }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.clashVerge.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(
-                                        src, i
-                                    ) in tutorialImages.clashVerge"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="
-                                        tutorialImages.clashVerge
-                                    "
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
-                        </div>
-                    </template>
-                    <template v-else-if="activeTutorial === 'android'">
-                        <div class="tutorial-download">
-                            <p class="tutorial-download-label">
-                                {{ $t('user.free.clientDownloadTitle') }}
-                            </p>
-                            <a
-                                href="https://github.com/2dust/v2rayNG/releases"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{ $t('user.free.clientDownloadV2rayNG') }}</a
-                            >
-                            <a
-                                href="https://github.com/MetaCubeX/ClashMetaForAndroid/releases"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                >{{
-                                    $t('user.free.clientDownloadClashMeta')
-                                }}</a
-                            >
-                        </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialV2rayNGTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{ $t('user.free.tutorialV2rayNGStep2') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2rayNGStep3') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialV2rayNGStep4') }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.v2rayng.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(src, i) in tutorialImages.v2rayng"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="tutorialImages.v2rayng"
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
-                        </div>
-                        <div class="tutorial-client">
-                            <p class="tutorial-client-title">
-                                {{ $t('user.free.tutorialClashMetaTitle') }}
-                            </p>
-                            <ol class="tutorial-steps">
-                                <li>
-                                    {{ $t('user.free.tutorialClashMetaStep2') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialClashMetaStep3') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialClashMetaStep4') }}
-                                </li>
-                                <li>
-                                    {{ $t('user.free.tutorialClashMetaStep5') }}
-                                </li>
-                            </ol>
-                            <div
-                                v-if="tutorialImages.clashMeta.length"
-                                class="tutorial-images"
-                            >
-                                <el-image
-                                    v-for="(src, i) in tutorialImages.clashMeta"
-                                    :key="i"
-                                    :src="src"
-                                    :preview-src-list="tutorialImages.clashMeta"
-                                    :initial-index="i"
-                                    class="tutorial-img"
-                                    fit="contain"
-                                />
-                            </div>
-                        </div>
-                    </template>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="card">
-            <h2>{{ $t('user.info.planListTitle') }}</h2>
-            <div class="divider"></div>
+        <div ref="planSection" class="card plans-section" tabindex="-1" :aria-label="$t('user.info.planListTitle')">
+            <div class="card-heading">
+                <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="credit-card" /></span>
+                <h2>{{ $t('user.info.planListTitle') }}</h2>
+            </div>
 
             <div v-if="paidPlans.length > 0" class="plan-grid">
                 <div
@@ -618,91 +552,18 @@
             <p v-else>{{ $t('user.info.emptyPlans') }}</p>
         </div>
 
-        <div class="card">
-            <h2>{{ $t('user.info.expiryTitle') }}</h2>
-            <div class="divider"></div>
-            <p>{{ $t('user.info.expiryDate') }}: {{ user.expiryDate }}</p>
-            <p>
-                {{ $t('user.info.remainingDays') }}: {{ remainDays }}
-                {{ $t('user.days') }}
-            </p>
-            <div class="expiry-actions">
-                <el-button
-                    :type="remainDays <= 7 ? 'danger' : 'primary'"
-                    @click="openPlanListDialog"
-                    >{{ renewButtonText }}</el-button
-                >
-            </div>
-        </div>
-
-        <el-dialog
-            class="workspace-dialog qrcode-dialog"
-            title=""
-            v-model="qrcodeVisible"
-            width="280px"
-            :show-close="false"
-            :close-on-click-modal="true"
-            @opened="renderQRCode"
-            @close="closeQRCode"
-        >
-            <div ref="qrcode" class="qrcodeCenter"></div>
-        </el-dialog>
+        <qr-code-dialog v-model="qrcodeVisible" :value="shareLink" @closed="shareLink = ''" />
 
         <el-dialog
             class="workspace-dialog plan-dialog"
-            :title="
-                selectedPlan
-                    ? getPlanLabel(selectedPlan)
-                    : $t('user.free.planListTitle')
-            "
+            :title="selectedPlan ? getPlanLabel(selectedPlan) : ''"
             v-model="planDialogVisible"
             :width="planDialogWidth"
             :show-close="true"
             :close-on-click-modal="!planCodeSent && !planOrderCreated"
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
-            <div v-if="!selectedPlan">
-                <div v-if="paidPlans.length > 0" class="plan-grid">
-                    <div
-                        v-for="plan in paidPlans"
-                        :key="`dialog-${plan.name}`"
-                        class="plan-card"
-                        @click="openPlanDialog(plan)"
-                    >
-                        <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                        <p v-if="getPlanDescription(plan)" class="plan-desc">
-                            {{ getPlanDescription(plan) }}
-                        </p>
-                        <p class="plan-price">
-                            ¥{{ formatPlanPrice(plan.price) }}
-                        </p>
-                        <p>
-                            {{ $t('user.free.planDuration') }}:
-                            {{ plan.duration_days }} {{ $t('user.days') }}
-                        </p>
-                        <p>
-                            {{ $t('user.free.planTraffic') }}:
-                            {{ plan.total_data_gb }}GB
-                        </p>
-                    </div>
-                </div>
-                <p v-else class="empty-text">
-                    {{ $t('user.free.emptyPlans') }}
-                </p>
-            </div>
-
-            <div v-else class="plan-dialog-content">
-                <el-button
-                    type="info"
-                    plain
-                    size="small"
-                    class="plan-back-btn"
-                    :disabled="planCodeSent"
-                    @click="backToPlanList"
-                >
-                    {{ $t('user.free.backToPlans') }}
-                </el-button>
-
+            <div v-if="selectedPlan" class="plan-dialog-content">
                 <p class="plan-dialog-price">
                     ¥{{ formatPlanPrice(selectedPlan.price) }}
                 </p>
@@ -763,16 +624,13 @@
 
                 <template v-else>
                     <div v-if="orderPollingState === 'pending'">
-                        <div
+                        <qr-code-card
                             v-if="selectedPlanImage"
-                            class="plan-dialog-qrcode"
-                        >
-                            <img
-                                :src="selectedPlanImage"
-                                :alt="getPlanLabel(selectedPlan)"
-                                class="plan-dialog-image"
-                            />
-                        </div>
+                            :image="selectedPlanImage"
+                            :image-alt="getPlanLabel(selectedPlan)"
+                            :label="$t('qrCode.payment')"
+                            :hint="$t('qrCode.paymentHint')"
+                        />
                         <p v-else class="empty-text">
                             {{ $t('user.free.planQrEmpty') }}
                         </p>
@@ -882,7 +740,8 @@
 </template>
 
 <script>
-import WorkspaceHeading from '@/components/WorkspaceHeading'
+import QrCodeDialog from '@/components/QrCodeDialog'
+import QrCodeCard from '@/components/QrCodeCard'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
 import { userInfo } from '@/api/user'
@@ -890,10 +749,8 @@ import { readableBytes } from '@/utils/common'
 import {
     CopyDocument,
     Grid,
-    Key,
     Link as LinkIcon,
 } from '@element-plus/icons-vue'
-import QRCode from 'easyqrcodejs'
 
 const BYTES_PER_GB = 1024 * 1024 * 1024
 const BASE_URL = import.meta.env.BASE_URL || '/'
@@ -903,10 +760,10 @@ const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default {
     name: 'UserInfo',
     components: {
-        WorkspaceHeading,
+        QrCodeDialog,
+        QrCodeCard,
         CopyDocument,
         Grid,
-        Key,
         LinkIcon,
     },
     data() {
@@ -990,6 +847,15 @@ export default {
         },
     },
     computed: {
+        accountFields() {
+            return [
+                { key: 'username', label: this.$t('user.info.username'), value: this.user.username },
+                { key: 'email', label: this.$t('user.info.email'), value: this.user.email },
+                { key: 'uuid', label: this.$t('user.info.uuid'), value: this.user.uuid },
+                { key: 'telegram', label: this.$t('user.info.tgUsername'), value: this.user.tgUsername || '-' },
+                { key: 'password', label: this.$t('user.info.linkPassword'), value: this.user.password },
+            ]
+        },
         isFailedOrderState() {
             const state = this.orderPollingState
             return (
@@ -1004,8 +870,11 @@ export default {
             return this.viewportWidth <= 480 ? '92%' : '420px'
         },
         usedPercent() {
-            if (!this.user.totalBytes) return 0
-            return (this.user.usedBytes / this.user.totalBytes) * 100
+            const used = Number(this.user.usedBytes)
+            const total = Number(this.user.totalBytes)
+            if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0) return 0
+            const percentage = (used / total) * 100
+            return Number.isFinite(percentage) ? Math.max(percentage, 0) : 0
         },
         remainGB() {
             return Math.max(this.user.totalGB - this.user.usedGB, 0)
@@ -1018,11 +887,6 @@ export default {
             const end = new Date(this.user.expiryDate + 'T23:59:59')
             const diff = end.getTime() - now.getTime()
             return Math.max(Math.ceil(diff / (24 * 60 * 60 * 1000)), 0)
-        },
-        progressBar() {
-            const total = 10
-            const filled = Math.round((this.usedPercent / 100) * total)
-            return `${'■'.repeat(filled)}${'□'.repeat(total - filled)}`
         },
         normalizedLinks() {
             return (this.user.links || [])
@@ -1178,19 +1042,12 @@ export default {
             this.orderName = ''
             this.orderPollingState = 'idle'
         },
-        openPlanListDialog() {
-            this.resetPlanDialogState()
-            this.planDialogVisible = true
+        scrollToPlans() {
+            const section = this.$refs.planSection
+            section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            section?.focus({ preventScroll: true })
         },
-        backToPlanList() {
-            this.stopOrderPolling()
-            this.selectedPlan = null
-            this.planOrderCreated = false
-            this.planCodeDigits = ['', '', '', '', '', '']
-            this.planCodeRefs = []
-            this.orderName = ''
-            this.orderPollingState = 'idle'
-        },
+
         openPlanDialog(plan) {
             if (!plan || String(plan.name || '').toLowerCase() === 'free') {
                 return
@@ -1441,26 +1298,7 @@ export default {
             this.shareLink = url
             this.qrcodeVisible = true
         },
-        renderQRCode() {
-            this.$nextTick(() => {
-                if (!this.$refs.qrcode || !this.shareLink) {
-                    return
-                }
-                this.$refs.qrcode.innerHTML = ''
-                // eslint-disable-next-line no-new
-                new QRCode(this.$refs.qrcode, {
-                    width: 220,
-                    height: 220,
-                    text: this.shareLink,
-                })
-            })
-        },
-        closeQRCode() {
-            if (this.$refs.qrcode) {
-                this.$refs.qrcode.innerHTML = ''
-            }
-            this.shareLink = ''
-        },
+
         openLink(url) {
             if (!url) return
             window.open(url, '_blank')
@@ -1475,23 +1313,134 @@ export default {
 
 <style scoped>
 .info-page {
-    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1440px;
     margin: 0 auto;
     padding: 24px 12px 16px;
     font-size: 14px;
 }
 
 .card {
-    margin-bottom: 16px;
+    min-width: 0;
+    margin-bottom: 0;
     padding: 24px;
     border-radius: 17px;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
 }
 
+.profile-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.profile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.profile-support {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.card-symbol {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--el-color-primary-light-9);
+    color: var(--el-color-primary);
+    font-size: 16px;
+}
+
+.traffic-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.traffic-card .card-heading {
+    margin-bottom: 0;
+}
+
+.traffic-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 18px 0;
+    color: var(--el-text-color-secondary);
+}
+
+.traffic-summary strong {
+    font-size: 32px;
+    font-weight: 650;
+    color: var(--el-text-color-primary);
+}
+
+.traffic-summary small {
+    margin-left: 3px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.traffic-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: auto 0 0;
+    padding-top: 24px;
+}
+
+.traffic-details dt {
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+}
+
+.traffic-details dd {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+    .profile-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .profile-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .card {
+        padding: 18px;
+    }
+}
+
 .card h2 {
     margin: 0;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--el-text-color-primary);
 }
@@ -1508,55 +1457,76 @@ export default {
     word-break: break-all;
 }
 
-.label-icon {
-    margin-right: 4px;
-    vertical-align: -2px;
-    color: var(--el-text-color-secondary);
+.account-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.account-field-wide {
+    grid-column: 1 / -1;
 }
 
 .account-copy-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
     gap: 10px;
-    padding: 3px 0;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--el-fill-color-extra-light);
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
 }
 
 .account-copy-row:hover,
 .account-copy-row:focus-visible {
-    outline: none;
+    border-color: var(--el-color-primary-light-7);
+    background: var(--el-color-primary-light-9);
+}
+
+.account-copy-row:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 2px;
 }
 
 .account-copy-content {
     display: flex;
-    align-items: baseline;
+    flex-direction: column;
+    gap: 6px;
     min-width: 0;
 }
 
 .account-copy-label {
     flex: 0 0 auto;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
 }
 
 .account-copy-value {
     min-width: 0;
-    word-break: break-all;
-    padding: 0 4px;
-    border-radius: 4px;
-    transition:
-        color 0.15s ease,
-        background-color 0.15s ease;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.account-field-wide .account-copy-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
 }
 
 .account-copy-row:hover .account-copy-value,
 .account-copy-row:focus-visible .account-copy-value {
     color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
 }
 
 .account-copy-icon {
     flex: 0 0 auto;
-    opacity: 0;
+    opacity: 0.45;
     color: var(--el-color-primary);
     transition: opacity 0.15s ease;
 }
@@ -1602,12 +1572,24 @@ export default {
     margin: 0;
     color: var(--el-color-primary);
     cursor: pointer;
-    text-decoration: underline;
+    text-decoration: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.link-text:hover {
+    text-decoration: underline;
+}
+
+.link-text:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 3px;
+    border-radius: 3px;
 }
 
 .link-row {
@@ -1619,16 +1601,14 @@ export default {
 
 .link-actions {
     display: flex;
-    gap: 2px;
+    gap: 6px;
     flex-wrap: nowrap;
-    margin-top: 2px;
     margin-left: auto;
-    opacity: 0;
-    transform: translateY(-2px);
-    pointer-events: none;
-    transition:
-        opacity 0.15s ease,
-        transform 0.15s ease;
+    flex-shrink: 0;
+}
+
+.link-actions .el-button + .el-button {
+    margin-left: 0;
 }
 
 .link-action {
@@ -1666,10 +1646,83 @@ export default {
     }
 }
 
-.expiry-actions {
-    margin-top: 12px;
+.expiry-summary {
     display: flex;
-    justify-content: flex-end;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 22px;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+}
+
+.expiry-summary strong {
+    color: var(--el-text-color-primary);
+    font-size: 32px;
+    font-weight: 650;
+}
+
+.expiry-summary small {
+    margin-left: 5px;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.expiry-summary.urgent strong {
+    color: var(--el-color-danger);
+}
+
+.expiry-date {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.expiry-date dt {
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+}
+
+.expiry-date dd {
+    margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.expiry-actions {
+    margin-top: 20px;
+}
+
+.expiry-actions .el-button {
+    width: 100%;
+    height: 36px;
+}
+
+.plans-section {
+    scroll-margin-top: calc(var(--workspace-header-height, 50px) + 20px);
+}
+
+.plans-section:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 4px;
+}
+
+.plans-section .plan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.plans-section .plan-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.plans-section .plan-price {
+    margin-top: auto;
+    padding-top: 12px;
 }
 
 .plan-grid {
@@ -1729,10 +1782,6 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-
-.plan-back-btn {
-    align-self: flex-start;
 }
 
 .plan-dialog-price {
@@ -1827,19 +1876,6 @@ export default {
         border-radius: 9px;
         font-size: 16px;
     }
-}
-
-.plan-dialog-qrcode {
-    display: flex;
-    justify-content: center;
-}
-
-.plan-dialog-image {
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-    border: 1px solid var(--el-border-color-lighter);
 }
 
 .plan-order-status {
@@ -1967,25 +2003,9 @@ export default {
     animation: plan-spin 0.9s linear infinite;
 }
 
-.qrcodeCenter {
-    text-align: center;
-    margin: 0;
-    word-break: break-all;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
-
-
 .plan-dialog.el-dialog {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
-}
-
-.tutorial-subscribe {
-    margin-bottom: 12px;
 }
 
 .tutorial-download {
@@ -2018,42 +2038,34 @@ export default {
 }
 
 .tutorial-card {
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
-}
-
-.tutorial-card .subscribe-block {
-    margin-bottom: 14px;
+    min-width: 0;
 }
 
 .tutorial-platform-row {
     display: flex;
-    gap: 0;
-    margin-top: 2px;
-    border-bottom: 1px solid var(--el-border-color-lighter);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--el-fill-color-light);
 }
 
 .tutorial-platform-btn {
     flex: 1;
-    padding: 8px 0;
+    min-width: 0;
+    padding: 9px 6px;
+    font: inherit;
     font-size: 13px;
     font-weight: 600;
     text-align: center;
     color: var(--el-text-color-secondary);
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    border-right: 1px solid var(--el-border-color-lighter);
-    margin-bottom: -1px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
     transition:
         color 0.2s,
-        border-color 0.2s;
+        background-color 0.2s;
     user-select: none;
-}
-
-.tutorial-platform-btn:last-child {
-    border-right: none;
 }
 
 .tutorial-platform-btn:hover {
@@ -2062,7 +2074,13 @@ export default {
 
 .tutorial-platform-btn.active {
     color: var(--el-color-primary);
-    border-bottom-color: var(--el-color-primary);
+    border-color: var(--el-color-primary-light-7);
+    background: var(--el-bg-color);
+}
+
+.tutorial-platform-btn:focus-visible {
+    outline: 2px solid var(--el-color-primary-light-5);
+    outline-offset: 2px;
 }
 
 .tutorial-panel {
@@ -2137,8 +2155,22 @@ export default {
         transform: rotate(360deg);
     }
 }
+@media (max-width: 1100px) {
+    .plans-section .plan-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 600px) {
-    .info-page { padding: 18px 0 12px; }
+    .info-page { padding: 18px 0 12px; gap: 14px; }
+    .profile-overview, .profile-body, .profile-support { gap: 14px; }
     .card { padding: 18px; }
+}
+
+@media (max-width: 480px) {
+    .account-fields,
+    .plans-section .plan-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 </style>

@@ -651,78 +651,18 @@
             <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} <svg-icon icon-class="arrow-up-right" /></a></section>
             <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
         </div>
-        <el-dialog
-            class="workspace-dialog qrcode-dialog"
-            title=""
-            v-model="qrcodeVisible"
-            width="280px"
-            :show-close="false"
-            :close-on-click-modal="true"
-            @opened="renderQRCode"
-            @close="closeQRCode"
-        >
-            <div ref="qrcode" class="qrcodeCenter"></div>
-        </el-dialog>
+        <qr-code-dialog v-model="qrcodeVisible" :value="shareLink" @closed="shareLink = ''" />
 
         <el-dialog
             class="workspace-dialog plan-dialog"
-            :title="
-                selectedPlan
-                    ? getPlanLabel(selectedPlan)
-                    : $t('user.free.planListTitle')
-            "
+            :title="selectedPlan ? getPlanLabel(selectedPlan) : ''"
             v-model="planDialogVisible"
             :width="planDialogWidth"
             :show-close="true"
             :close-on-click-modal="!planCodeSent && !planOrderCreated"
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
-            <div v-if="!selectedPlan">
-                <div v-if="paidPlans.length > 0" class="plan-grid">
-                    <div
-                        v-for="plan in paidPlans"
-                        :key="`dialog-${plan.name}`"
-                        class="plan-card"
-                        role="button" tabindex="0"
-                        @keydown.enter.prevent="openPlanDialog(plan)"
-                        @keydown.space.prevent="openPlanDialog(plan)"
-                        @click="openPlanDialog(plan)"
-                    >
-                        <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                        <p v-if="getPlanDescription(plan)" class="plan-desc">
-                            {{ getPlanDescription(plan) }}
-                        </p>
-                        <p class="plan-price">
-                            ¥{{ formatPlanPrice(plan.price) }}
-                        </p>
-                        <p>
-                            {{ $t('user.free.planDuration') }}:
-                            {{ plan.duration_days }} {{ $t('user.days') }}
-                        </p>
-                        <p>
-                            {{ $t('user.free.planTraffic') }}:
-                            {{ plan.total_data_gb }}GB
-                        </p>
-                        <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
-                    </div>
-                </div>
-                <p v-else class="empty-text">
-                    {{ $t('user.free.emptyPlans') }}
-                </p>
-            </div>
-
-            <div v-else class="plan-dialog-content">
-                <el-button
-                    type="info"
-                    plain
-                    size="small"
-                    class="plan-back-btn"
-                    :disabled="planCodeSent"
-                    @click="backToPlanList"
-                >
-                    {{ $t('user.free.backToPlans') }}
-                </el-button>
-
+            <div v-if="selectedPlan" class="plan-dialog-content">
                 <p class="plan-dialog-price">
                     ¥{{ formatPlanPrice(selectedPlan.price) }}
                 </p>
@@ -781,16 +721,13 @@
                 </template>
                 <template v-else>
                     <div v-if="orderPollingState === 'pending'">
-                        <div
+                        <qr-code-card
                             v-if="selectedPlanImage"
-                            class="plan-dialog-qrcode"
-                        >
-                            <img
-                                :src="selectedPlanImage"
-                                :alt="getPlanLabel(selectedPlan)"
-                                class="plan-dialog-image"
-                            />
-                        </div>
+                            :image="selectedPlanImage"
+                            :image-alt="getPlanLabel(selectedPlan)"
+                            :label="$t('qrCode.payment')"
+                            :hint="$t('qrCode.paymentHint')"
+                        />
                         <p v-else class="empty-text">
                             {{ $t('user.free.planQrEmpty') }}
                         </p>
@@ -893,6 +830,8 @@
 </template>
 
 <script>
+import QrCodeDialog from '@/components/QrCodeDialog'
+import QrCodeCard from '@/components/QrCodeCard'
 import BrandLogo from '@/components/BrandLogo'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
@@ -900,7 +839,6 @@ import { freeUserInfo } from '@/api/user'
 import { useSettingsStore } from '@/store/settings'
 import { readableBytes } from '@/utils/common'
 import { Grid, Link as LinkIcon } from '@element-plus/icons-vue'
-import QRCode from 'easyqrcodejs'
 import { ElMessage } from 'element-plus'
 
 const BASE_URL = import.meta.env.BASE_URL || '/'
@@ -911,6 +849,8 @@ export default {
     name: 'FreePage',
     setup() { return { settingsStore: useSettingsStore() } },
     components: {
+        QrCodeDialog,
+        QrCodeCard,
         BrandLogo,
         Grid,
         LinkIcon,
@@ -1170,29 +1110,7 @@ export default {
                 this.plansLoading = false
             }
         },
-        openPlanListDialog() {
-            this.stopOrderPolling()
-            this.selectedPlan = null
-            this.planEmail = ''
-            this.planOrderCreated = false
-            this.planCodeDigits = ['', '', '', '', '', '']
-            this.planCodeRefs = []
-            this.planCodeSent = false
-            this.planResendCountdown = 0
-            clearInterval(this.planResendTimer)
-            this.orderName = ''
-            this.orderPollingState = 'idle'
-            this.planDialogVisible = true
-        },
-        backToPlanList() {
-            this.stopOrderPolling()
-            this.selectedPlan = null
-            this.planOrderCreated = false
-            this.planCodeDigits = ['', '', '', '', '', '']
-            this.planCodeRefs = []
-            this.orderName = ''
-            this.orderPollingState = 'idle'
-        },
+
         openPlanDialog(plan) {
             if (!plan || String(plan.name || '').toLowerCase() === 'free') {
                 return
@@ -1325,26 +1243,7 @@ export default {
             this.shareLink = url
             this.qrcodeVisible = true
         },
-        renderQRCode() {
-            this.$nextTick(() => {
-                if (!this.$refs.qrcode || !this.shareLink) {
-                    return
-                }
-                this.$refs.qrcode.innerHTML = ''
-                // eslint-disable-next-line no-new
-                new QRCode(this.$refs.qrcode, {
-                    width: 220,
-                    height: 220,
-                    text: this.shareLink,
-                })
-            })
-        },
-        closeQRCode() {
-            if (this.$refs.qrcode) {
-                this.$refs.qrcode.innerHTML = ''
-            }
-            this.shareLink = ''
-        },
+
         openLink(url) {
             if (!url) return
             window.open(url, '_blank', 'noopener,noreferrer')
@@ -1781,10 +1680,6 @@ export default {
     gap: 12px;
 }
 
-.plan-back-btn {
-    align-self: flex-start;
-}
-
 .plan-dialog-price {
     margin: 0;
     font-size: 24px;
@@ -1865,19 +1760,6 @@ export default {
         border-radius: 9px;
         font-size: 16px;
     }
-}
-
-.plan-dialog-qrcode {
-    display: flex;
-    justify-content: center;
-}
-
-.plan-dialog-image {
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-    border: 1px solid var(--el-border-color-lighter);
 }
 
 .plan-order-status {
@@ -1995,18 +1877,6 @@ export default {
     border-radius: 50%;
     animation: plan-spin 0.9s linear infinite;
 }
-
-.qrcodeCenter {
-    text-align: center;
-    word-break: break-all;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
-
 
 @media (max-width: 768px) {
 

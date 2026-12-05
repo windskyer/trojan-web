@@ -123,16 +123,13 @@
                 <template v-else>
                     <div v-if="orderPollingState === 'pending'">
                         <div class="plan-order-status">
-                            <div
+                            <qr-code-card
                                 v-if="selectedPlanImage"
-                                class="plan-dialog-qrcode"
-                            >
-                                <img
-                                    class="plan-dialog-image"
-                                    :src="selectedPlanImage"
-                                    :alt="getPlanLabel(selectedPlan)"
-                                />
-                            </div>
+                                :image="selectedPlanImage"
+                                :image-alt="getPlanLabel(selectedPlan)"
+                                :label="$t('qrCode.payment')"
+                                :hint="$t('qrCode.paymentHint')"
+                            />
                             <div class="order-checking-row">
                                 <span class="plan-order-spinner"></span>
                                 <span>{{ $t('user.free.orderChecking') }}</span>
@@ -231,6 +228,7 @@
 </template>
 
 <script>
+import QrCodeCard from '@/components/QrCodeCard'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
 import { ElMessage } from 'element-plus'
@@ -240,6 +238,7 @@ const SUPPORT_BOT_LINK = 'https://t.me/TrojanAccess_bot?start=help'
 const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default {
+    components: { QrCodeCard },
     name: 'PayPage',
     data() {
         return {
@@ -810,19 +809,6 @@ export default {
         border-radius: 9px;
         font-size: 16px;
     }
-}
-
-.plan-dialog-qrcode {
-    display: flex;
-    justify-content: center;
-}
-
-.plan-dialog-image {
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-    border: 1px solid var(--el-border-color-lighter);
 }
 
 .plan-order-status {
