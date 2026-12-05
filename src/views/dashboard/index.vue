@@ -15,7 +15,7 @@
         <div v-if="hasError" class="error-notice" role="alert">{{ $t('dashboardPage.retryHint') }}</div>
 
         <section class="traffic-grid" :aria-label="$t('dashboardPage.trafficTitle')" :aria-busy="userTotalLoading">
-            <article v-for="metric in trafficMetrics" :key="metric.key" class="metric-card" :class="metric.key"><div class="metric-top"><span>{{ metric.label }}</span><span class="metric-icon" aria-hidden="true"><svg-icon v-if="metric.key === 'total'" icon-class="arrow-up-right" /><template v-else>{{ metric.icon }}</template></span></div><strong>{{ totalsReady ? metric.value : '—' }}</strong><p>{{ $t('dashboardPage.cumulative') }}</p></article>
+            <article v-for="metric in trafficMetrics" :key="metric.key" class="metric-card" :class="metric.key"><div class="metric-top"><span>{{ metric.label }}</span><span class="metric-icon" aria-hidden="true"><svg-icon icon-class="arrow-up" /></span></div><strong>{{ totalsReady ? metric.value : '—' }}</strong><p>{{ $t('dashboardPage.cumulative') }}</p></article>
         </section>
 
         <section v-if="isAdmin" class="resources-section" :aria-busy="serverLoading">
@@ -67,8 +67,8 @@ export default {
         updatedTime() { return this.lastUpdated ? new Date(this.lastUpdated).toLocaleTimeString(this.$i18n.locale === 'zh' ? 'zh-CN' : 'en-US', { hour12: false }) : '' },
         trafficMetrics() {
             return [
-                { key: 'upload', label: this.$t('dashboard.upload'), value: this.uploadData, icon: '↑' },
-                { key: 'download', label: this.$t('dashboard.download'), value: this.downloadData, icon: '↓' },
+                { key: 'upload', label: this.$t('dashboard.upload'), value: this.uploadData },
+                { key: 'download', label: this.$t('dashboard.download'), value: this.downloadData },
                 { key: 'total', label: this.$t('dashboard.total'), value: this.totalData },
             ]
         },
@@ -190,9 +190,12 @@ export default {
 .metric-card, .resource-card, .detail-card { border: 1px solid #eae5f1; background: white; border-radius: 17px; min-width: 0; }
 .metric-card { padding: 23px 25px; }
 .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #9585a4; font-size: 12px; }
-.metric-icon { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 10px; font-size: 20px; color: #9574d3; background: #f2edfc; }
+.metric-icon { display: grid; place-items: center; flex-shrink: 0; width: 33px; height: 33px; border-radius: 10px; font-size: 20px; color: #9574d3; background: #f2edfc; }
+.metric-icon .svg-icon { display: block; }
 .download .metric-icon { color: #53a18d; background: #eaf6f1; }
+.download .metric-icon .svg-icon { transform: rotate(180deg); }
 .total .metric-icon { color: #d1975c; background: #fcf2e8; }
+.total .metric-icon .svg-icon { transform: rotate(45deg); }
 .metric-card strong { display: block; font-size: clamp(24px, 2.4vw, 32px); font-weight: 650; letter-spacing: -.8px; margin-top: 15px; overflow-wrap: anywhere; }
 .metric-card p { color: #b0a2ba; font-size: 10px; margin: 11px 0 0; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 21px; }
