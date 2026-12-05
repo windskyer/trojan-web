@@ -395,7 +395,8 @@ export default {
 }
 
 .navbar {
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--el-border-color-light);
+    background: var(--el-bg-color);
     height: 50px;
     line-height: 50px;
     position: relative;
@@ -451,7 +452,7 @@ export default {
                 bottom: 0;
                 width: 100%;
                 height: 2px;
-                background: #ef4747;
+                background: var(--el-color-primary);
                 transform: scaleX(0);
                 transform-origin: right 0;
                 transition: transform 0.5s;
@@ -464,13 +465,13 @@ export default {
                 top: 50%;
                 left: -8px;
                 margin-top: -10px;
-                border-left: 1px solid #ccc;
+                border-left: 1px solid var(--el-border-color-light);
             }
 
             .iconfont {
                 position: relative;
                 font-size: 24px;
-                color: #758eb5;
+                color: var(--el-text-color-secondary);
             }
         }
     }

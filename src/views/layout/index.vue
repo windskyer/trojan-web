@@ -80,11 +80,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/mixin.scss' as *;
 @use '@/styles/variables.scss' as *;
 
 .app-wrapper {
-    // @include clearfix;
     position: relative;
     height: 100%;
     width: 100%;
@@ -123,14 +121,7 @@ export default {
 }
 
 .dashboard-theme {
-    background: #f7f8fc;
-    .main-container { min-height: 100vh; background: #f7f8fc; }
-    :deep(.sidebar-container) { background: #fff !important; border-right: 1px solid #eee8f5; }
-    :deep(.sidebar-container .el-menu),
-    :deep(.sidebar-container .customer-entry) { background: #fff !important; }
-    :deep(.sidebar-container .el-menu-item),
-    :deep(.sidebar-container .customer-entry) { color: #9581a7 !important; }
-    :deep(.sidebar-container .customer-entry) { border-color: #eee8f5; }
-    :deep(.navbar) { background: #fff; box-shadow: 0 1px 0 #eee8f5; }
+    background: var(--el-bg-color-page);
+    .main-container { background: var(--el-bg-color-page); }
 }
 </style>

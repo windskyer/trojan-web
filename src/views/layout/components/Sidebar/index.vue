@@ -4,10 +4,7 @@
             <el-menu
                 :default-active="activeMenu"
                 :collapse="isCollapse"
-                background-color="#304156"
-                text-color="#bfcbd9"
                 :unique-opened="false"
-                active-text-color="#409EFF"
                 :collapse-transition="false"
                 mode="vertical"
             >
@@ -232,9 +229,9 @@ export default {
     height: 50px;
     line-height: 50px;
     padding: 0 20px;
-    color: #bfcbd9;
-    border-top: 1px solid rgba(191, 203, 217, 0.2);
-    background: #304156;
+    color: var(--el-menu-text-color);
+    border-top: 1px solid var(--el-border-color-light);
+    background: var(--el-menu-bg-color);
     cursor: pointer;
     user-select: none;
 }
@@ -245,7 +242,8 @@ export default {
 }
 
 .customer-entry:hover {
-    color: #409eff;
+    color: var(--el-menu-active-color);
+    background: var(--el-menu-hover-bg-color);
 }
 
 .telegram-icon {

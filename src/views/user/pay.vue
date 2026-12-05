@@ -49,7 +49,7 @@
         </div>
 
         <el-dialog
-            class="plan-dialog"
+            class="workspace-dialog plan-dialog"
             :title="
                 selectedPlan
                     ? getPlanLabel(selectedPlan)
@@ -599,22 +599,23 @@ export default {
 </script>
 
 <style scoped>
-:deep(.plan-dialog.el-dialog),
-:deep(.plan-dialog .el-dialog) {
+.plan-dialog.el-dialog {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
 }
 
 .pay-page {
-    min-height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-    background-color: #2d3a4b;
+    padding-block: 24px;
+    background-color: var(--el-bg-color-page);
     overflow-x: hidden;
 }
 
 .pay-container {
     max-width: 860px;
-    margin: 20px auto;
+    margin: 0 auto;
     padding: 0 16px 32px;
     font-size: 14px;
 }
@@ -622,7 +623,7 @@ export default {
 .card {
     margin-bottom: 16px;
     padding: 20px;
-    border-radius: 12px;
+    border-radius: 20px;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
 }
@@ -679,7 +680,7 @@ export default {
 .plan-card:hover {
     transform: translateY(-2px);
     border-color: var(--el-color-primary-light-5);
-    box-shadow: 0 10px 24px rgba(13, 110, 253, 0.08);
+    box-shadow: 0 10px 24px #8b67d414;
 }
 
 .plan-label {
@@ -698,7 +699,7 @@ export default {
     margin: 0 0 8px;
     font-size: 22px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
 }
 
 .empty-text {
@@ -706,7 +707,7 @@ export default {
 }
 
 .copy-value {
-    color: #0d6efd;
+    color: var(--el-color-primary);
     cursor: pointer;
     text-decoration: underline;
 }
@@ -721,7 +722,7 @@ export default {
     margin: 0;
     font-size: 24px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -793,7 +794,7 @@ export default {
 
 .plan-code-input:focus {
     border-color: var(--el-color-primary);
-    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
 }
 
 @media (max-width: 360px) {
@@ -829,7 +830,7 @@ export default {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     font-weight: 600;
 }
 
@@ -842,7 +843,7 @@ export default {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3b4b61, #1f2a38);
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #ffffff;
     font-size: 30px;
@@ -856,7 +857,7 @@ export default {
     margin: 0;
     font-size: 18px;
     font-weight: 700;
-    color: #1f7afc;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -868,7 +869,7 @@ export default {
 
 .plan-success-desc strong {
     font-weight: 800;
-    color: #0b558e;
+    color: var(--el-color-primary-dark-2);
 }
 
 .plan-success-meta {
@@ -908,7 +909,7 @@ export default {
 }
 
 .inline-link {
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
@@ -927,8 +928,8 @@ export default {
 .plan-order-spinner {
     width: 18px;
     height: 18px;
-    border: 2px solid rgba(13, 110, 253, 0.2);
-    border-top-color: #0d6efd;
+    border: 2px solid var(--el-color-primary-light-7);
+    border-top-color: var(--el-color-primary);
     border-radius: 50%;
     animation: plan-spin 0.9s linear infinite;
 }

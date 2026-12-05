@@ -1,6 +1,6 @@
 <template>
     <div class="workspace-page management-page">
-        <el-form :inline="true" style="margin-top: 15px">
+        <el-form :inline="true">
             <el-form-item>
                 <el-button-group>
                     <el-button type="primary" :icon="Refresh" @click="update()">{{ textShow($t('update')) }}</el-button>
@@ -370,10 +370,6 @@ export default {
 <style lang="scss" scoped>
 #logshow {
     width: 100%;
-    height: 92%;
-    padding: 10px;
-    background-color: black;
-    color: white;
     font-size: 13px;
     cursor: auto;
 }

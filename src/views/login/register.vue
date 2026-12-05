@@ -34,14 +34,14 @@
                         <div class="resend-row" aria-live="polite"><span>{{ $t('registerPage.noCode') }}</span><span v-if="resendCountdown > 0">{{ $t('registerPage.retryAfter', { seconds: resendCountdown }) }}</span><button v-else class="text-button" type="button" :disabled="sending || registering" @click="handleSendCode">{{ sending ? $t('registerPage.sending') : $t('registerPage.resend') }}</button></div>
                         <el-button class="login-submit" type="primary" native-type="submit" :loading="registering" :disabled="!isCodeComplete || sending">{{ $t('registerPage.submit') }}<span v-if="!registering" aria-hidden="true">→</span></el-button>
                     </template>
-                    <p class="register-prompt">{{ $t('registerPage.haveAccount') }} <router-link to="/login">{{ $t('login') }} ↗</router-link></p>
+                    <p class="register-prompt">{{ $t('registerPage.haveAccount') }} <router-link to="/login">{{ $t('login') }} <svg-icon icon-class="arrow-up-right" /></router-link></p>
                     <div class="form-divider"><span>{{ $t('loginPage.or') }}</span></div>
                     <router-link class="explore-link" to="/free"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
                     <p v-if="codeSent" class="spam-note">{{ $t('registerPage.spamHint') }}</p>
                 </el-form>
             </div>
         </section>
-        <footer class="login-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegram"><svg-icon icon-class="telegram" /> Telegram ↗</button></footer>
+        <footer class="login-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegram"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
         <el-dialog v-model="showDialog" :title="$t('registerPage.successTitle')" class="register-success-dialog" :show-close="false" :close-on-click-modal="false" :close-on-press-escape="false" width="420px">
             <div class="register-success"><div class="success-icon" aria-hidden="true">✓</div><h2>{{ $t('tgPopupTitle') }}</h2><el-button type="primary" :loading="redirecting" @click="goLogin">{{ $t('verify.goLogin') }}</el-button><p role="status">{{ $t('tgRedirectNote', { countdown: dialogCountdown }) }}</p></div>
         </el-dialog>

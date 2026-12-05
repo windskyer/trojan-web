@@ -13,7 +13,7 @@
                     @change="loadStats"
                 />
             </el-col>
-            <el-col :span="12" style="text-align: right">
+            <el-col :span="12" class="toolbar-actions">
                 <el-button
                     type="primary"
                     :loading="sending"
@@ -308,16 +308,14 @@ export default {
 </script>
 
 <style scoped>
-.analytics-page {
-    padding: 4px 0;
-}
+.toolbar-actions { text-align: right; }
 
 .toolbar {
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .summary-row {
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .stat-card {
@@ -333,17 +331,17 @@ export default {
 
 .stat-label {
     font-size: 13px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     margin-top: 4px;
 }
 
-.blue   { color: #409eff; }
-.green  { color: #67c23a; }
-.orange { color: #e6a23c; }
-.purple { color: #9b59b6; }
+.blue   { color: var(--el-color-primary); }
+.green  { color: #53a18d; }
+.orange { color: #c18c4f; }
+.purple { color: #ac78b8; }
 
 .section-card {
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .bar-row {
@@ -356,24 +354,25 @@ export default {
 
 .bar-rank {
     width: 18px;
-    color: #c0c4cc;
+    color: var(--el-text-color-secondary);
     flex-shrink: 0;
     text-align: right;
 }
 
 .bar-label {
-    width: 120px;
+    width: clamp(64px, 20vw, 120px);
     flex-shrink: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #606266;
+    color: var(--el-text-color-regular);
 }
 
 .bar-track {
     flex: 1;
+    min-width: 0;
     height: 10px;
-    background: #f0f2f5;
+    background: var(--el-fill-color-light);
     border-radius: 5px;
     overflow: hidden;
 }
@@ -384,15 +383,15 @@ export default {
     transition: width 0.4s;
 }
 
-.blue-fill   { background: #409eff; }
-.green-fill  { background: #67c23a; }
-.orange-fill { background: #e6a23c; }
-.purple-fill { background: #9b59b6; }
+.blue-fill   { background: var(--el-color-primary); }
+.green-fill  { background: #53a18d; }
+.orange-fill { background: #c18c4f; }
+.purple-fill { background: #ac78b8; }
 
 .bar-count {
     width: 36px;
     text-align: right;
-    color: #606266;
+    color: var(--el-text-color-regular);
     flex-shrink: 0;
 }
 
@@ -414,7 +413,7 @@ export default {
 
 .hour-bar {
     width: 100%;
-    background: #409eff;
+    background: var(--el-color-primary);
     border-radius: 2px 2px 0 0;
     min-height: 2px;
     transition: height 0.3s;
@@ -422,7 +421,7 @@ export default {
 
 .hour-label {
     font-size: 9px;
-    color: #c0c4cc;
+    color: var(--el-text-color-secondary);
     margin-top: 2px;
     text-align: center;
     min-height: 12px;
@@ -459,19 +458,19 @@ export default {
     transition: height 0.3s;
 }
 
-.pv-bar { background: #409eff; }
-.uv-bar { background: #67c23a; }
+.pv-bar { background: var(--el-color-primary); }
+.uv-bar { background: #53a18d; }
 
 .week-label {
     font-size: 11px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     margin-top: 4px;
 }
 
 .week-legend {
     margin-top: 8px;
     font-size: 12px;
-    color: #606266;
+    color: var(--el-text-color-regular);
     display: flex;
     align-items: center;
 }
@@ -484,13 +483,19 @@ export default {
     margin-right: 4px;
 }
 
-.pv-dot { background: #409eff; }
-.uv-dot { background: #67c23a; }
+.pv-dot { background: var(--el-color-primary); }
+.uv-dot { background: #53a18d; }
 
 .empty-tip {
-    color: #c0c4cc;
+    color: var(--el-text-color-secondary);
     text-align: center;
     padding: 12px 0;
     font-size: 13px;
+}
+@media (max-width: 600px) {
+    .toolbar { row-gap: 12px; }
+    .summary-row { row-gap: 12px; }
+    .stat-num { font-size: 28px; }
+    .bar-row { gap: 6px; }
 }
 </style>

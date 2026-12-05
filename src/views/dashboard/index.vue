@@ -15,7 +15,7 @@
         <div v-if="hasError" class="error-notice" role="alert">{{ $t('dashboardPage.retryHint') }}</div>
 
         <section class="traffic-grid" :aria-label="$t('dashboardPage.trafficTitle')" :aria-busy="userTotalLoading">
-            <article v-for="metric in trafficMetrics" :key="metric.key" class="metric-card" :class="metric.key"><div class="metric-top"><span>{{ metric.label }}</span><span class="metric-icon" aria-hidden="true">{{ metric.icon }}</span></div><strong>{{ totalsReady ? metric.value : '—' }}</strong><p>{{ $t('dashboardPage.cumulative') }}</p></article>
+            <article v-for="metric in trafficMetrics" :key="metric.key" class="metric-card" :class="metric.key"><div class="metric-top"><span>{{ metric.label }}</span><span class="metric-icon" aria-hidden="true"><svg-icon v-if="metric.key === 'total'" icon-class="arrow-up-right" /><template v-else>{{ metric.icon }}</template></span></div><strong>{{ totalsReady ? metric.value : '—' }}</strong><p>{{ $t('dashboardPage.cumulative') }}</p></article>
         </section>
 
         <section v-if="isAdmin" class="resources-section" :aria-busy="serverLoading">
@@ -24,7 +24,7 @@
         </section>
 
         <div class="details-grid">
-            <section class="detail-card"><div class="card-heading"><div class="heading-icon"><svg-icon icon-class="documentation" /></div><h2>{{ $t('dashboardPage.service') }}</h2></div><dl class="info-list"><div><dt>{{ $t('dashboard.trojanVersion') }}</dt><dd>{{ trojanVersion || '—' }}</dd></div><div><dt>{{ $t('dashboard.trojanUptime') }}</dt><dd>{{ trojanUptime || '—' }}</dd></div><div><dt>{{ $t('dashboard.trojanUser') }}</dt><dd><router-link v-if="isAdmin && totalsReady" to="/user">{{ userNum }} <span aria-hidden="true">↗</span></router-link><span v-else>{{ totalsReady ? userNum : '—' }}</span></dd></div></dl></section>
+            <section class="detail-card"><div class="card-heading"><div class="heading-icon"><svg-icon icon-class="documentation" /></div><h2>{{ $t('dashboardPage.service') }}</h2></div><dl class="info-list"><div><dt>{{ $t('dashboard.trojanVersion') }}</dt><dd>{{ trojanVersion || '—' }}</dd></div><div><dt>{{ $t('dashboard.trojanUptime') }}</dt><dd>{{ trojanUptime || '—' }}</dd></div><div><dt>{{ $t('dashboard.trojanUser') }}</dt><dd><router-link v-if="isAdmin && totalsReady" to="/user">{{ userNum }} <svg-icon icon-class="arrow-up-right" /></router-link><span v-else>{{ totalsReady ? userNum : '—' }}</span></dd></div></dl></section>
             <section v-if="isAdmin" class="detail-card"><div class="card-heading"><div class="heading-icon"><svg-icon icon-class="chart" /></div><h2>{{ $t('dashboardPage.network') }}</h2></div><div class="network-speeds"><div><span>↑ {{ $t('dashboard.upload') }}</span><strong>{{ serverReady ? netSpeed.up : '—' }}</strong></div><div><span>↓ {{ $t('dashboard.download') }}</span><strong>{{ serverReady ? netSpeed.down : '—' }}</strong></div></div><dl class="info-list compact"><div><dt>{{ $t('dashboard.netCount') }} <small>TCP / UDP</small></dt><dd>{{ netCount || '—' }}</dd></div><div><dt>{{ $t('dashboard.load') }} <small>1 / 5 / 15 min</small></dt><dd>{{ load || '—' }}</dd></div></dl></section>
         </div>
 
@@ -69,7 +69,7 @@ export default {
             return [
                 { key: 'upload', label: this.$t('dashboard.upload'), value: this.uploadData, icon: '↑' },
                 { key: 'download', label: this.$t('dashboard.download'), value: this.downloadData, icon: '↓' },
-                { key: 'total', label: this.$t('dashboard.total'), value: this.totalData, icon: '↗' },
+                { key: 'total', label: this.$t('dashboard.total'), value: this.totalData },
             ]
         },
         resources() {
@@ -170,7 +170,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.dashboard-page { --el-color-primary: #6d4ce8; color: #332d46; padding: 24px 12px 16px; max-width: 1440px; margin: 0 auto; }
+.dashboard-page { color: #332d46; padding: 24px 12px 16px; max-width: 1440px; margin: 0 auto; }
 .eyebrow { color: #a294b8; font-size: 9px; letter-spacing: 2px; font-weight: 650; }
 .update-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; }
 .refresh-button { border: 1px solid transparent; border-radius: 6px; color: #9279ad; height: 28px; padding: 0 8px; background: transparent; font-size: 11px; font-weight: 400; box-shadow: none; }
@@ -183,7 +183,7 @@ export default {
 .update-status { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #a491b5; margin-top: 0; line-height: 1.7; }
 .status-dot { background: #61ad8e; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .status-dot.warning { background: #d09a50; }.status-dot.pending { background: #b6a0d6; }
-.banner-logo { width: 116px; flex-shrink: 0; margin-right: 28px; transform: rotate(-10deg); padding: 10px; background: #ffffff88; border: 1px solid #fff; border-radius: 28px; box-shadow: 0 15px 35px #8565b318; }
+.banner-logo { width: 116px; flex-shrink: 0; margin-right: 28px; transform: rotate(-10deg); }
 .banner-logo img { width: 100%; display: block; }
 .error-notice { background: #fff7eb; border: 1px solid #f1e0c8; border-radius: 10px; padding: 14px 18px; font-size: 12px; color: #af8c57; margin: -7px 0 24px; line-height: 1.8; }
 .traffic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 34px; }
@@ -220,6 +220,6 @@ export default {
 .stats-note { color: #b7a9c1; font-size: 10px; line-height: 1.8; margin: 5px 0 0; }.dashboard-footer { display: flex; justify-content: space-between; gap: 15px; padding-top: 25px; color: #b6a9c0; font-size: 10px; line-height: 1.7; }
 .dashboard-page :is(a, button):focus-visible { outline: 3px solid #bba3e7; outline-offset: 4px; }
 @media (max-width: 1100px) { .resource-grid { grid-template-columns: 1fr 1fr; }.details-grid { grid-template-columns: 1fr; }.banner-logo { margin-right: 0; }.metric-card { padding: 20px; } }
-@media (max-width: 600px) { .dashboard-page { padding: 18px 0 12px; }.overview-banner { padding: 25px; gap: 12px; }.banner-logo { width: 76px; padding: 6px; border-radius: 20px; }.banner-copy h2 { font-size: 21px; }.banner-copy p { font-size: 11px; }.traffic-grid { gap: 10px; }.metric-card { padding: 15px 12px; }.metric-icon { width: 24px; height: 24px; font-size: 15px; border-radius: 7px; }.metric-top { gap: 6px; font-size: 10px; }.metric-card strong { font-size: 20px; }.resource-grid { gap: 12px; }.resource-card { padding: 18px 12px; }.detail-card { padding: 22px; }.visits-heading { align-items: start; }.visits-grid { gap: 10px; }.visits-grid > div { padding-left: 10px; }.visits-grid span { font-size: 10px; line-height: 1.7; }.visits-grid strong { font-size: 24px; }.section-heading > span { max-width: 110px; line-height: 1.7; text-align: right; } }
+@media (max-width: 600px) { .dashboard-page { padding: 18px 0 12px; }.overview-banner { padding: 25px; gap: 12px; }.banner-logo { width: 76px; }.banner-copy h2 { font-size: 21px; }.banner-copy p { font-size: 11px; }.traffic-grid { gap: 10px; }.metric-card { padding: 15px 12px; }.metric-icon { width: 24px; height: 24px; font-size: 15px; border-radius: 7px; }.metric-top { gap: 6px; font-size: 10px; }.metric-card strong { font-size: 20px; }.resource-grid { gap: 12px; }.resource-card { padding: 18px 12px; }.detail-card { padding: 22px; }.visits-heading { align-items: start; }.visits-grid { gap: 10px; }.visits-grid > div { padding-left: 10px; }.visits-grid span { font-size: 10px; line-height: 1.7; }.visits-grid strong { font-size: 24px; }.section-heading > span { max-width: 110px; line-height: 1.7; text-align: right; } }
 @media (max-width: 380px) { .banner-logo { display: none; }.traffic-grid { grid-template-columns: 1fr; }.metric-card { padding: 18px; }.metric-card strong { font-size: 28px; }.metric-card p { margin-top: 6px; }.visits-heading { flex-direction: column; gap: 14px; }.info-list > div { gap: 10px; } }
 </style>

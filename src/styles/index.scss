@@ -1,13 +1,15 @@
 @use './normalize.scss';
-@use './variables.scss';
-@use './mixin.scss';
 @use './transition.scss';
-@use './element-ui.scss';
+@use './theme.scss';
+@use './element-plus.scss';
 @use './sidebar.scss';
 @use './workspace.scss';
 
 body {
-  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  background: var(--el-bg-color-page);
+  color: var(--el-text-color-primary);
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -33,11 +35,6 @@ html {
   box-sizing: inherit;
 }
 
-a:focus,
-a:active {
-  outline: none;
-}
-
 a,
 a:focus,
 a:hover {
@@ -46,22 +43,9 @@ a:hover {
   text-decoration: none;
 }
 
-div:focus {
-  outline: none;
-}
-
-.clearfix {
-  &:after {
-    visibility: hidden;
-    display: block;
-    font-size: 0;
-    content: " ";
-    clear: both;
-    height: 0;
-  }
-}
-
-// main-container global css
-.app-container {
-  padding: 20px;
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid var(--el-color-primary-light-5);
+  outline-offset: 3px;
 }

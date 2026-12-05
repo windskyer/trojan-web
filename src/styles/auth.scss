@@ -23,8 +23,8 @@
 .orbit { position: absolute; border: 1px solid #b9a8e65c; border-radius: 50%; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-25deg); }
 .orbit-outer { width: 330px; height: 220px; }
 .orbit-inner { width: 245px; height: 165px; transform: translate(-50%, -50%) rotate(30deg); }
-.art-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-10deg); padding: 12px; width: 126px; height: 126px; border-radius: 32px; background: #ffffff8c; box-shadow: 0 25px 40px #6d4ce82b, inset 0 0 0 1px #fff; }
-.art-logo img { width: 100%; height: 100%; }
+.art-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-10deg); width: 126px; height: 126px; }
+.art-logo img { display: block; width: 100%; height: 100%; }
 .orbit-dot { position: absolute; border-radius: 50%; box-shadow: 0 4px 15px #6d4ce824; }
 .dot-one { width: 16px; height: 16px; background: #a78bfa; left: 8%; top: 57%; }
 .dot-two { width: 10px; height: 10px; background: #fff; right: 15%; top: 19%; }

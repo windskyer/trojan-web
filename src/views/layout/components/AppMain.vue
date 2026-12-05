@@ -25,6 +25,7 @@ export default {
     position: relative;
     box-sizing: border-box;
     overflow: hidden;
-    padding: 60px 20px 5px 20px;
+    padding: calc(var(--workspace-header-height, 50px) + 10px) 20px 5px;
 }
+@media (max-width: 600px) { .app-main { padding-inline: 16px; } }
 </style>

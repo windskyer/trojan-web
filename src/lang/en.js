@@ -1,4 +1,5 @@
 export default {
+    errorPage: { title: 'Page not found', description: 'This page may have moved or the link is incorrect. Check the address or return home to continue.', home: 'Back to home' },
     settingsUi: {
         titleHint: 'Set the site title shown in browser tabs and on the login page.',
         rulesHint: 'Edit Clash subscription rules and save to apply changes.',
@@ -7,6 +8,7 @@ export default {
         passwordHint: 'Set a new password. Sign in again after saving.',
     },
     workspace: {
+        profile: { title: 'My account', subtitle: 'View your account, traffic usage and subscriptions.' },
         management: { title: 'Service management', subtitle: 'Manage service status, configuration and live logs.' },
         users: { title: 'User management', subtitle: 'Manage accounts, traffic quotas and subscriptions.' },
         analytics: { title: 'Visit analytics', subtitle: 'Explore traffic trends, visitor sources and devices.' },

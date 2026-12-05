@@ -1,4 +1,5 @@
 export default {
+    errorPage: { title: '页面未找到', description: '这个页面可能已被移除，或链接地址有误。请检查地址，或返回首页继续。', home: '返回首页' },
     settingsUi: {
         titleHint: '设置浏览器标签与登录页显示的站点标题。',
         rulesHint: '编辑 Clash 订阅规则，保存后应用新配置。',
@@ -7,6 +8,7 @@ export default {
         passwordHint: '设置新密码，修改成功后需要重新登录。',
     },
     workspace: {
+        profile: { title: '个人中心', subtitle: '查看账号状态、流量用量与订阅信息。' },
         management: { title: '服务管理', subtitle: '管理服务运行状态、切换配置并查看实时日志。' },
         users: { title: '用户管理', subtitle: '集中管理用户账号、流量配额与订阅。' },
         analytics: { title: '访问统计', subtitle: '了解访问趋势、访客来源与设备分布。' },

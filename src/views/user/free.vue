@@ -2,7 +2,7 @@
     <main class="free-page">
         <header class="free-header page-width">
             <router-link class="free-brand" to="/free"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
-            <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} ↗</router-link></nav>
+            <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></nav>
         </header>
         <div class="page-width free-content">
             <section class="free-hero">
@@ -554,7 +554,7 @@
                         <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
                         <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
                         <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
-                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} ↗</router-link>
+                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
                     </aside>
                 </div>
                 <details v-if="!freeLoading && !freeError" class="nodes-details"><summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
@@ -648,11 +648,11 @@
 
                 </template>
             </section>
-            <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} ↗</a></section>
-            <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram ↗</button></footer>
+            <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} <svg-icon icon-class="arrow-up-right" /></a></section>
+            <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
         </div>
         <el-dialog
-            class="qrcode-dialog"
+            class="workspace-dialog qrcode-dialog"
             title=""
             v-model="qrcodeVisible"
             width="280px"
@@ -665,7 +665,7 @@
         </el-dialog>
 
         <el-dialog
-            class="plan-dialog"
+            class="workspace-dialog plan-dialog"
             :title="
                 selectedPlan
                     ? getPlanLabel(selectedPlan)
@@ -1455,8 +1455,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-:deep(.plan-dialog.el-dialog),
-:deep(.plan-dialog .el-dialog) {
+.plan-dialog.el-dialog {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
 }
@@ -1476,44 +1475,11 @@ export default {
     overflow-x: hidden;
 }
 
-.info-page {
-    max-width: 860px;
-    margin: 20px auto;
-    padding: 0 16px 32px;
-    font-size: 14px;
-}
-
-.card {
-    margin-bottom: 16px;
-    padding: 20px;
-    border-radius: 12px;
-    background: var(--el-bg-color);
-    border: 1px solid var(--el-border-color-lighter);
-}
-
-.card h2 {
-    margin: 0 0 12px;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.card p {
-    margin: 6px 0;
-    line-height: 1.75;
-    word-break: break-all;
-}
-
 .subtitle {
     display: block;
     margin: 0 0 10px;
     font-size: 14px;
     font-weight: 700;
-}
-
-.divider {
-    height: 1px;
-    margin: 18px 0;
-    background: var(--el-border-color-lighter);
 }
 
 .links {
@@ -1526,22 +1492,10 @@ export default {
     padding: 10px 14px;
     border-radius: 8px;
     border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
 }
 
 .link-block + .link-block {
     margin-top: 8px;
-}
-
-.account-info {
-    padding: 12px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
-}
-
-.account-info p {
-    margin: 4px 0;
 }
 
 .subscribe-block {
@@ -1554,42 +1508,6 @@ export default {
     font-size: 13px;
     font-weight: 600;
     color: var(--el-text-color-secondary);
-}
-
-.download-guide {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.download-guide > .subtitle {
-    grid-column: 1 / -1;
-}
-
-.download-item {
-    padding: 12px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
-}
-
-.download-platform {
-    margin: 0 0 6px;
-    font-weight: 600;
-}
-
-.download-item p {
-    margin: 0;
-    line-height: 1.9;
-}
-
-.download-item a {
-    color: #0d6efd;
-    text-decoration: underline;
-}
-
-.download-item a:hover {
-    opacity: 0.8;
 }
 
 .tutorial-subscribe {
@@ -1618,7 +1536,7 @@ export default {
 
 .tutorial-download a {
     font-size: 13px;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
@@ -1627,10 +1545,7 @@ export default {
 }
 
 .tutorial-card {
-    padding: 16px;
-    border-radius: 10px;
     border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
 }
 
 .tutorial-card .subscribe-block {
@@ -1639,14 +1554,12 @@ export default {
 
 .tutorial-platform-row {
     display: flex;
-    gap: 0;
     margin-top: 2px;
     border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .tutorial-platform-btn {
     flex: 1;
-    padding: 8px 0;
     font-size: 13px;
     font-weight: 600;
     text-align: center;
@@ -1670,7 +1583,6 @@ export default {
 }
 
 .tutorial-platform-btn.active {
-    color: var(--el-color-primary);
     border-bottom-color: var(--el-color-primary);
 }
 
@@ -1746,23 +1658,12 @@ export default {
 
 .link-actions {
     display: flex;
-    gap: 2px;
     flex-wrap: nowrap;
     margin-top: 2px;
     margin-left: auto;
-    opacity: 0;
-    transform: translateY(-2px);
-    pointer-events: none;
     transition:
         opacity 0.15s ease,
         transform 0.15s ease;
-}
-
-.trial-card {
-    padding: 14px 16px;
-    border-radius: 10px;
-    border: 1px solid rgba(13, 110, 253, 0.2);
-    background: rgba(13, 110, 253, 0.04);
 }
 
 .trial-description {
@@ -1782,7 +1683,6 @@ export default {
     opacity: 1;
     transform: none;
     pointer-events: auto;
-    margin-left: 0;
 }
 
 .trial-link-text {
@@ -1806,13 +1706,6 @@ export default {
 }
 
 @media (max-width: 768px) {
-    .card {
-        padding: 14px;
-    }
-
-    .download-guide {
-        grid-template-columns: 1fr;
-    }
 
     .link-row {
         flex-wrap: wrap;
@@ -1832,50 +1725,26 @@ export default {
     }
 }
 
-.node-title {
-    margin-top: 4px;
-    font-weight: 600;
-}
-
-.link-label {
-    margin: 0;
-    color: #0d6efd;
-    text-decoration: underline;
-}
-
 .link-text {
     margin: 0;
-    color: #0d6efd;
     cursor: pointer;
     text-decoration: underline;
-    flex: 1 1 auto;
-    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.empty-text {
-    color: var(--el-text-color-secondary);
-}
-
 .copy-value {
-    color: #0d6efd;
+    color: var(--el-color-primary);
     cursor: pointer;
     text-decoration: underline;
 }
 
 .plan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
 }
 
 .plan-card {
-    padding: 14px;
-    border-radius: 10px;
-    border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
     cursor: pointer;
     transition:
         transform 0.15s ease,
@@ -1885,8 +1754,6 @@ export default {
 
 .plan-card:hover {
     transform: translateY(-2px);
-    border-color: var(--el-color-primary-light-5);
-    box-shadow: 0 10px 24px rgba(13, 110, 253, 0.08);
 }
 
 .plan-label {
@@ -1905,7 +1772,7 @@ export default {
     margin: 0 0 8px;
     font-size: 22px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
 }
 
 .plan-dialog-content {
@@ -1922,7 +1789,7 @@ export default {
     margin: 0;
     font-size: 24px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -1982,7 +1849,7 @@ export default {
 
 .plan-code-input:focus {
     border-color: var(--el-color-primary);
-    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
 }
 
 @media (max-width: 360px) {
@@ -2018,7 +1885,7 @@ export default {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     font-weight: 600;
 }
 
@@ -2031,7 +1898,7 @@ export default {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3b4b61, #1f2a38);
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #ffffff;
     font-size: 30px;
@@ -2045,7 +1912,7 @@ export default {
     margin: 0;
     font-size: 18px;
     font-weight: 700;
-    color: #1f7afc;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -2057,7 +1924,7 @@ export default {
 
 .plan-success-desc strong {
     font-weight: 800;
-    color: #0b558e;
+    color: var(--el-color-primary-dark-2);
 }
 
 .plan-success-meta {
@@ -2106,7 +1973,7 @@ export default {
 }
 
 .inline-link {
-    color: #00e0ff;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
@@ -2123,25 +1990,10 @@ export default {
 .plan-order-spinner {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(13, 110, 253, 0.2);
-    border-top-color: #0d6efd;
+    border: 2px solid var(--el-color-primary-light-7);
+    border-top-color: var(--el-color-primary);
     border-radius: 50%;
     animation: plan-spin 0.9s linear infinite;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.action-buttons :deep(.el-button) {
-    text-transform: uppercase;
-}
-
-.join-group-btn {
-    margin-left: auto;
 }
 
 .qrcodeCenter {
@@ -2154,34 +2006,12 @@ export default {
     width: 100%;
 }
 
-.qrcode-dialog :deep(.el-dialog__header) {
-    padding: 8px 8px 0;
-}
 
-.qrcode-dialog :deep(.el-dialog__body) {
-    padding: 8px;
-    display: flex;
-    justify-content: center;
-}
 
 @media (max-width: 768px) {
-    .action-buttons {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-    }
 
     .plan-grid {
         grid-template-columns: 1fr;
-    }
-
-    .action-buttons :deep(.el-button) {
-        width: 100%;
-        margin-left: 0;
-    }
-
-    .join-group-btn {
-        margin-left: 0;
     }
 }
 
@@ -2223,7 +2053,7 @@ export default {
 .secondary-link { color: #7c6b99; }
 .hero-tags { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #a091b2; font-size: 11px; }
 .hero-visual { position: relative; display: grid; place-items: center; min-height: 270px; }
-.hero-logo { width: 142px; height: 142px; padding: 14px; border: 1px solid #fff; border-radius: 36px; background: #ffffff88; transform: rotate(-12deg); z-index: 1; box-shadow: 0 24px 28px #6d4ce82b; }
+.hero-logo { width: 142px; height: 142px; transform: rotate(-12deg); z-index: 1; }
 .hero-logo > img { display: block; width: 100%; height: 100%; }
 .hero-orbit { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 1px solid #c8b6e75c; box-shadow: 0 0 0 35px #ffffff18, 0 0 0 70px #ffffff12; }
 .hero-badge { position: absolute; bottom: 12px; right: 8px; padding: 15px 20px; border-radius: 15px; background: #ffffffed; box-shadow: 0 8px 20px #60418c0b; z-index: 2; display: flex; gap: 14px; align-items: center; }
@@ -2294,7 +2124,7 @@ export default {
 .free-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 0 24px; color: #a99ab3; font-size: 11px; }
 .free-footer button { background: transparent; border: 0; font: inherit; color: #9985a8; cursor: pointer; padding: 8px 0; }
 .free-page :is(button, a, summary, [role='button']):focus-visible { outline: 3px solid #b8a0ef; outline-offset: 4px; }
-@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-logo { width: 110px; height: 110px; padding: 11px; border-radius: 28px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
+@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-logo { width: 110px; height: 110px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
 @media (max-width: 700px) {
     .page-width { width: calc(100% - 32px); }
     .free-header { padding: 20px 0; }

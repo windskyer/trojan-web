@@ -1,0 +1,22 @@
+// Overrides shared by workspace and public pages.
+.el-breadcrumb__inner,
+.el-breadcrumb__inner a {
+  font-weight: 400;
+}
+
+.el-dropdown-menu a { display: block; }
+
+.el-table .el-scrollbar {
+  scrollbar-color: var(--el-color-primary-light-5) var(--el-fill-color-light);
+  scrollbar-width: thin;
+}
+
+.el-table ::-webkit-scrollbar { width: 6px; height: 6px; }
+.el-table ::-webkit-scrollbar-thumb {
+  background: var(--el-color-primary-light-5);
+  border-radius: 4px;
+}
+.el-table ::-webkit-scrollbar-track { background: var(--el-fill-color-light); }
+
+// Element Plus places collapsed menu contents in this trigger.
+.el-menu-item .el-menu-tooltip__trigger { display: flex; align-items: center; }

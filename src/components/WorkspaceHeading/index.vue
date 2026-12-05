@@ -11,7 +11,7 @@ export default {
     name: 'WorkspaceHeading',
     props: { section: { type: String, required: true } },
     setup() {
-        return { labels: { management: 'SERVICE MANAGEMENT', users: 'USER MANAGEMENT', analytics: 'VISITOR INSIGHTS' } }
+        return { labels: { management: 'SERVICE MANAGEMENT', users: 'USER MANAGEMENT', analytics: 'VISITOR INSIGHTS', profile: 'YOUR ACCOUNT' } }
     },
 }
 </script>

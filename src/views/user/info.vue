@@ -1,5 +1,6 @@
 <template>
-    <div class="info-page">
+    <div class="workspace-page info-page">
+        <workspace-heading section="profile" />
         <div class="card">
             <h2>{{ $t('user.info.accountTitle') }}</h2>
             <div class="divider"></div>
@@ -635,7 +636,7 @@
         </div>
 
         <el-dialog
-            class="qrcode-dialog"
+            class="workspace-dialog qrcode-dialog"
             title=""
             v-model="qrcodeVisible"
             width="280px"
@@ -648,7 +649,7 @@
         </el-dialog>
 
         <el-dialog
-            class="plan-dialog"
+            class="workspace-dialog plan-dialog"
             :title="
                 selectedPlan
                     ? getPlanLabel(selectedPlan)
@@ -881,6 +882,7 @@
 </template>
 
 <script>
+import WorkspaceHeading from '@/components/WorkspaceHeading'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
 import { userInfo } from '@/api/user'
@@ -901,6 +903,7 @@ const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default {
     name: 'UserInfo',
     components: {
+        WorkspaceHeading,
         CopyDocument,
         Grid,
         Key,
@@ -1472,24 +1475,25 @@ export default {
 
 <style scoped>
 .info-page {
-    max-width: 980px;
-    margin: 20px auto;
-    padding: 0 16px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 12px 16px;
     font-size: 14px;
 }
 
 .card {
     margin-bottom: 16px;
-    padding: 16px;
-    border-radius: 10px;
+    padding: 24px;
+    border-radius: 17px;
     background: var(--el-bg-color);
     border: 1px solid var(--el-border-color-lighter);
 }
 
 .card h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
+    color: var(--el-text-color-primary);
 }
 
 .divider {
@@ -1590,13 +1594,13 @@ export default {
 
 .link-label {
     margin: 0;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
 .link-text {
     margin: 0;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     cursor: pointer;
     text-decoration: underline;
     flex: 1 1 auto;
@@ -1689,7 +1693,7 @@ export default {
 .plan-card:hover {
     transform: translateY(-2px);
     border-color: var(--el-color-primary-light-5);
-    box-shadow: 0 10px 24px rgba(13, 110, 253, 0.08);
+    box-shadow: 0 10px 24px #8b67d414;
 }
 
 .plan-label {
@@ -1708,7 +1712,7 @@ export default {
     margin: 0 0 8px;
     font-size: 22px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
 }
 
 .empty-text {
@@ -1716,7 +1720,7 @@ export default {
 }
 
 .copy-value {
-    color: #0d6efd;
+    color: var(--el-color-primary);
     cursor: pointer;
     text-decoration: underline;
 }
@@ -1735,7 +1739,7 @@ export default {
     margin: 0;
     font-size: 24px;
     font-weight: 700;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -1807,7 +1811,7 @@ export default {
 
 .plan-code-input:focus {
     border-color: var(--el-color-primary);
-    box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    box-shadow: 0 0 0 2px var(--el-color-primary-light-8);
 }
 
 @media (max-width: 360px) {
@@ -1843,7 +1847,7 @@ export default {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     font-weight: 600;
 }
 
@@ -1856,7 +1860,7 @@ export default {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3b4b61, #1f2a38);
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: #ffffff;
     font-size: 30px;
@@ -1870,7 +1874,7 @@ export default {
     margin: 0;
     font-size: 18px;
     font-weight: 700;
-    color: #1f7afc;
+    color: var(--el-color-primary);
     text-align: center;
 }
 
@@ -1882,7 +1886,7 @@ export default {
 
 .plan-success-desc strong {
     font-weight: 800;
-    color: #0b558e;
+    color: var(--el-color-primary-dark-2);
 }
 
 .plan-success-meta {
@@ -1906,7 +1910,7 @@ export default {
 
 .plan-success-fresh strong {
     font-weight: 800;
-    color: #0b558e;
+    color: var(--el-color-primary-dark-2);
 }
 
 .plan-success-steps {
@@ -1940,7 +1944,7 @@ export default {
 }
 
 .inline-link {
-    color: #00e0ff;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
@@ -1957,8 +1961,8 @@ export default {
 .plan-order-spinner {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(13, 110, 253, 0.2);
-    border-top-color: #0d6efd;
+    border: 2px solid var(--el-color-primary-light-7);
+    border-top-color: var(--el-color-primary);
     border-radius: 50%;
     animation: plan-spin 0.9s linear infinite;
 }
@@ -1973,18 +1977,9 @@ export default {
     width: 100%;
 }
 
-.qrcode-dialog :deep(.el-dialog__header) {
-    padding: 8px 8px 0;
-}
 
-.qrcode-dialog :deep(.el-dialog__body) {
-    padding: 8px;
-    display: flex;
-    justify-content: center;
-}
 
-:deep(.plan-dialog.el-dialog),
-:deep(.plan-dialog .el-dialog) {
+.plan-dialog.el-dialog {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
 }
@@ -2014,7 +2009,7 @@ export default {
 
 .tutorial-download a {
     font-size: 13px;
-    color: #0d6efd;
+    color: var(--el-color-primary);
     text-decoration: underline;
 }
 
@@ -2141,5 +2136,9 @@ export default {
     to {
         transform: rotate(360deg);
     }
+}
+@media (max-width: 600px) {
+    .info-page { padding: 18px 0 12px; }
+    .card { padding: 18px; }
 }
 </style>

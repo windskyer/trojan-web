@@ -52,13 +52,13 @@
                         <button type="button" class="text-button" @click="forgotDialogVisible = true">{{ $t('forgotPassword') }}</button>
                     </div>
                     <el-button :loading="loading" type="primary" native-type="submit" class="login-submit">{{ $t('login') }}<span v-if="!loading" aria-hidden="true">→</span></el-button>
-                    <p class="register-prompt">{{ $t('loginPage.noAccount') }} <router-link to="/register">{{ $t('register') }} <span aria-hidden="true">↗</span></router-link></p>
+                    <p class="register-prompt">{{ $t('loginPage.noAccount') }} <router-link to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></p>
                     <div class="form-divider"><span>{{ $t('loginPage.or') }}</span></div>
                     <router-link class="explore-link" to="/free"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
                 </el-form>
             </div>
         </section>
-        <footer class="login-footer"><span>{{ title || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="handleTelegramClick('login')"><svg-icon icon-class="telegram" /> Telegram <span aria-hidden="true">↗</span></button></footer>
+        <footer class="login-footer"><span>{{ title || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="handleTelegramClick('login')"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
 
         <el-dialog v-model="forgotDialogVisible" :title="forgotSent ? $t('recovery.sentTitle') : $t('forgotPassword')" width="440px" class="login-forgot-dialog" align-center :close-on-click-modal="!forgotLoading" :close-on-press-escape="!forgotLoading" :show-close="!forgotLoading" @opened="$refs.forgotEmailInput?.focus()" @closed="resetForgotDialog">
             <div class="recovery-icon" :class="{ sent: forgotSent }" aria-hidden="true"><svg-icon :icon-class="forgotSent ? 'email' : 'password'" /></div>

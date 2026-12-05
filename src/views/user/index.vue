@@ -416,7 +416,7 @@
         >
         </el-pagination>
         <el-dialog
-            class="user-info-dialog"
+            class="workspace-dialog user-info-dialog"
             :title="commonTitle"
             v-model="userVisible"
             :width="dialogWidth"
@@ -489,6 +489,7 @@
             </template>
         </el-dialog>
         <el-dialog
+            class="workspace-dialog"
             :title="commonTitle"
             v-model="confirmVisible"
             :width="dialogWidth"
@@ -515,6 +516,7 @@
             </template>
         </el-dialog>
         <el-dialog
+            class="workspace-dialog"
             :title="quotaText"
             v-model="quotaVisible"
             :width="dialogWidth"
@@ -562,7 +564,7 @@
             </template>
         </el-dialog>
         <el-dialog
-            class="qrcode-dialog"
+            class="workspace-dialog qrcode-dialog"
             title=""
             v-model="qrcodeVisible"
             width="280px"
@@ -574,6 +576,7 @@
             <div id="qrcode" ref="qrcode" class="qrcodeCenter"></div>
         </el-dialog>
         <el-dialog
+            class="workspace-dialog"
             :title="expiryShow"
             v-model="expiryVisible"
             :width="dialogWidth"
@@ -1163,7 +1166,7 @@ export default {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .qrcodeCenter {
     text-align: center;
     word-break: break-all;
@@ -1174,22 +1177,6 @@ export default {
     width: 100%;
 }
 
-.qrcode-dialog :deep(.el-dialog__header) {
-    padding: 8px 8px 0;
-}
-
-.qrcode-dialog :deep(.el-dialog__body) {
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-}
-
-.user-info-dialog :deep(.el-dialog__body) {
-    padding: 16px 16px 8px;
-}
-
 .user-info-form :deep(.el-form-item) {
     margin-bottom: 12px;
 }
@@ -1197,22 +1184,6 @@ export default {
 .user-info-form :deep(.el-form-item__label) {
     padding-bottom: 6px;
     font-weight: 600;
-}
-
-.user-info-dialog :deep(.el-dialog__footer) {
-    text-align: right;
-}
-
-.tableShow {
-    ::-webkit-scrollbar {
-        display: none;
-    }
-
-    &:hover {
-        ::-webkit-scrollbar {
-            display: inline;
-        }
-    }
 }
 
 .user-search-item {
@@ -1255,12 +1226,7 @@ export default {
     padding: 0 2px;
 }
 
-.table-mobile .el-table__cell {
-    padding-top: 8px;
-    padding-bottom: 8px;
-}
-
-.table-mobile .cell {
+.table-mobile :deep(.cell) {
     padding-left: 6px;
     padding-right: 6px;
 }
@@ -1283,16 +1249,16 @@ export default {
 }
 
 /* 保持分页整体不被压缩，按钮固定最小宽度 */
-.responsive-pagination .el-pagination__button,
-.responsive-pagination .el-pager li,
-.responsive-pagination .el-pager li > button {
+.responsive-pagination :deep(.el-pagination__button),
+.responsive-pagination :deep(.el-pager li),
+.responsive-pagination :deep(.el-pager li > button) {
     flex: 0 0 auto;
     white-space: nowrap;
 }
 
 /* 调整 pager 容器为横向排列，避免内部元素换行 */
-.responsive-pagination .el-pagination__pager,
-.responsive-pagination .el-pager {
+.responsive-pagination :deep(.el-pagination__pager),
+.responsive-pagination :deep(.el-pager) {
     display: flex;
     gap: 6px;
     align-items: center;
@@ -1300,26 +1266,26 @@ export default {
 }
 
 /* 每个页码/省略号保持最小宽度，不随容器收缩 */
-.responsive-pagination .el-pager li {
+.responsive-pagination :deep(.el-pager li) {
     min-width: 34px;
     text-align: center;
 }
 
 /* 省略号按钮保持与页码一致宽度 */
-.responsive-pagination .el-pager li.more {
+.responsive-pagination :deep(.el-pager li.more) {
     min-width: 34px;
 }
 
 /* 箭头、更多图标保持不换行 */
-.responsive-pagination .el-icon-more,
-.responsive-pagination .el-icon-arrow-right,
-.responsive-pagination .el-icon-arrow-left {
+.responsive-pagination :deep(.el-icon-more),
+.responsive-pagination :deep(.el-icon-arrow-right),
+.responsive-pagination :deep(.el-icon-arrow-left) {
     flex: 0 0 auto;
     white-space: nowrap;
 }
 
 /* 保证跳转区域（若存在）不会换行，但这里已移除 jumper */
-.responsive-pagination .el-pagination__jump {
+.responsive-pagination :deep(.el-pagination__jump) {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1335,7 +1301,7 @@ export default {
         gap: 6px;
     }
 
-    .responsive-pagination .el-pagination__button {
+    .responsive-pagination :deep(.el-pagination__button) {
         padding: 0 8px;
         font-size: 13px;
     }
