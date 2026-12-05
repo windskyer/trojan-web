@@ -1,4 +1,16 @@
 export default {
+    settingsUi: {
+        titleHint: '设置浏览器标签与登录页显示的站点标题。',
+        rulesHint: '编辑 Clash 订阅规则，保存后应用新配置。',
+        versionHint: '查看当前系统的版本与构建信息。',
+        transferHint: '通过 CSV 文件备份或批量导入用户数据。',
+        passwordHint: '设置新密码，修改成功后需要重新登录。',
+    },
+    workspace: {
+        management: { title: '服务管理', subtitle: '管理服务运行状态、切换配置并查看实时日志。' },
+        users: { title: '用户管理', subtitle: '集中管理用户账号、流量配额与订阅。' },
+        analytics: { title: '访问统计', subtitle: '了解访问趋势、访客来源与设备分布。' },
+    },
     dashboardPage: {
         title: '仪表盘',
         subtitle: '查看流量使用、服务器资源与访问概况。',

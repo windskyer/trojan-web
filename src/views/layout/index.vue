@@ -46,7 +46,7 @@ export default {
         },
         classObj() {
             return {
-                'dashboard-theme': this.$route.path === '/dashboard',
+                'dashboard-theme': true,
                 hideSidebar: !this.sidebar.opened,
                 openSidebar: this.sidebar.opened,
                 withoutAnimation: this.sidebar.withoutAnimation,

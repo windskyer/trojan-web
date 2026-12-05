@@ -1,0 +1,91 @@
+// Shared visual language for pages inside the authenticated workspace.
+#app .dashboard-theme {
+  --workspace-header-height: 50px;
+  --el-menu-item-height: var(--workspace-header-height);
+  --el-color-primary: #8b67d4;
+  --el-color-primary-light-3: #ae94e1;
+  --el-color-primary-light-5: #c5b3ea;
+  --el-color-primary-light-7: #ded3f3;
+  --el-color-primary-light-8: #e8e0f7;
+  --el-color-primary-light-9: #f4effc;
+  --el-color-primary-dark-2: #7051b0;
+  --el-border-color: #e8e1f0;
+  --el-border-color-light: #eee8f5;
+  --el-text-color-primary: #493d59;
+  --el-text-color-regular: #7e6d90;
+  color: #332d46;
+
+  .sidebar-container .el-menu-item {
+    height: var(--workspace-header-height);
+    line-height: var(--workspace-header-height);
+  }
+  .navbar { height: var(--workspace-header-height); line-height: var(--workspace-header-height); border-bottom: 1px solid #eee8f5; color: #9581a7; }
+  .navbar .hamburger { color: #9581a7; }
+  .app-main { min-height: 100vh; }
+  .workspace-page { max-width: 1440px; margin: 0 auto; padding: 24px 12px 16px; }
+  .workspace-heading { margin-bottom: 26px; }
+  .workspace-eyebrow { color: #a294b8; font-size: 9px; letter-spacing: 2px; font-weight: 650; }
+  .workspace-heading h1 { margin: 10px 0; font-size: 27px; letter-spacing: -.7px; }
+  .workspace-heading p { margin: 0; color: #9b90a9; font-size: 12px; line-height: 1.8; }
+  .workspace-page > .el-form,
+  .workspace-page > .toolbar { background: white; border: 1px solid #eae5f1; border-radius: 17px; padding: 20px 22px 2px; margin: 0 0 20px !important; }
+  .workspace-page > .toolbar { padding-bottom: 20px; row-gap: 12px; }
+  .workspace-page .el-button { border-radius: 9px; }
+  .workspace-page .el-button-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .workspace-page .el-button-group > .el-button { border-radius: 8px !important; margin: 0 !important; }
+  .workspace-page .el-table { --el-table-header-bg-color: #faf8fd; --el-table-row-hover-bg-color: #faf7ff; --el-table-border-color: #eee8f5; border: 1px solid #eae5f1; border-radius: 17px; }
+  .workspace-page .el-table th.el-table__cell { color: #9581a7; font-weight: 600; }
+  .workspace-page .el-table .el-table__cell { padding: 16px 0; }
+  .workspace-page .el-pagination { margin-top: 20px; flex-wrap: wrap; gap: 8px; }
+  .workspace-page .el-card { border: 1px solid #eae5f1; border-radius: 17px; box-shadow: none; }
+  .workspace-page .el-card__header { border-color: #f0eaf6; color: #6c557f; }
+  .management-page #logshow { height: clamp(320px, 58vh, 900px); border: 1px solid #eae5f1; border-radius: 17px; padding: 22px; background: #fff; color: #705d81; line-height: 1.8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (max-width: 600px) {
+    .workspace-page { padding: 18px 0 12px; }
+    .workspace-heading h1 { font-size: 24px; }
+    .workspace-page > .el-form, .workspace-page > .toolbar { padding: 16px 14px 0; }
+    .workspace-page > .toolbar { padding-bottom: 16px; }
+    .workspace-page .toolbar > .el-col { width: 100%; max-width: 100%; flex-basis: 100%; text-align: left !important; }
+    .workspace-page .el-form-item { max-width: 100%; margin-right: 8px; }
+  }
+}
+
+// Dropdowns and dialogs are teleported to body, so their theme is explicit.
+.workspace-menu, .workspace-dialog {
+  --el-color-primary: #8b67d4;
+  --el-color-primary-light-9: #f4effc;
+  --el-color-primary-dark-2: #7051b0;
+  --el-border-color: #e8e1f0;
+  --el-border-color-light: #eee8f5;
+  --el-text-color-primary: #493d59;
+  --el-text-color-regular: #7e6d90;
+}
+.workspace-menu.el-popper { border: 1px solid #eae5f1; border-radius: 14px; box-shadow: 0 12px 36px #49315c18; }
+.workspace-menu .el-dropdown-menu { padding: 8px; border-radius: 14px; min-width: 180px; }
+.workspace-menu .el-dropdown-menu__item { padding: 10px 16px; border-radius: 8px; color: #7e6d90; line-height: 1.5; }
+.workspace-menu .el-dropdown-menu__item:not(.is-disabled):hover,
+.workspace-menu .el-dropdown-menu__item:not(.is-disabled):focus { background: #f4effc; color: #8052c5; }
+.workspace-menu .settings-menu-heading { font-size: 11px; color: #a294b8; }
+#app .navbar .settings-trigger { height: 32px; width: 32px; margin-top: 9px; border-radius: 9px; color: #9581a7; }
+.workspace-dialog.el-dialog { max-width: calc(100vw - 32px); border: 1px solid #eae5f1; border-radius: 22px; padding: 28px; box-shadow: 0 24px 80px #44335426; text-align: left; }
+.workspace-dialog .el-dialog__header { padding: 0 32px 18px 0; border-bottom: 1px solid #eee8f5; }
+.workspace-dialog .el-dialog__title { color: #604780; font-size: 20px; font-weight: 650; }
+.workspace-dialog .el-dialog__body { padding: 22px 0; line-height: 1.7; }
+.workspace-dialog .el-dialog__footer { border-top: 1px solid #eee8f5; padding: 18px 0 0; }
+.workspace-dialog .settings-description { margin: 0 0 22px; color: #9b90a9; font-size: 13px; }
+.workspace-dialog .settings-label { display: block; color: #7e6d90; font-size: 13px; margin-bottom: 10px; font-weight: 500; }
+.workspace-dialog .el-input__wrapper { min-height: 42px; border-radius: 10px; background: #fdfcfe; }
+.workspace-dialog .el-button { border-radius: 9px; min-height: 38px; padding: 10px 20px; }
+.workspace-dialog .rules-editor textarea { border-radius: 12px; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.7; background: #faf8fd; max-height: 50vh; }
+.workspace-dialog .version-details { margin: 0; border: 1px solid #eee8f5; border-radius: 12px; background: #faf8fd; padding: 0 18px; }
+.workspace-dialog .version-details > div { display: flex; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid #eee8f5; }
+.workspace-dialog .version-details > div:last-child { border-bottom: 0; }
+.workspace-dialog .version-details dt { color: #9b90a9; font-size: 12px; }
+.workspace-dialog .version-details dd { margin: 0; color: #604780; font-size: 13px; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.workspace-dialog .transfer-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.workspace-dialog .el-form-item:last-child { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .workspace-dialog.el-dialog { padding: 22px; border-radius: 18px; }
+  .workspace-dialog .dialog-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+  .workspace-dialog .dialog-footer .el-button { margin: 0; padding: 10px 16px; }
+}

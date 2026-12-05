@@ -1,5 +1,6 @@
 <template>
-    <div :style="mainStyle">
+    <div class="workspace-page management-page">
+        <workspace-heading section="management" />
         <el-form :inline="true" style="margin-top: 15px">
             <el-form-item>
                 <el-button-group>
@@ -41,6 +42,7 @@
 </template>
 
 <script>
+import WorkspaceHeading from '@/components/WorkspaceHeading/index.vue'
 import { version } from '@/api/common'
 import { Refresh, VideoPlay, VideoPause, RefreshRight } from '@element-plus/icons-vue'
 import {
@@ -57,6 +59,7 @@ import { useUserStore } from "@/store/user"
 import { useSettingsStore } from "@/store/settings"
 
 export default {
+    components: { WorkspaceHeading },
     name: 'TrojanIndex',
     setup() {
         const appStore = useAppStore()
@@ -79,9 +82,6 @@ export default {
             ws: null,
             scrollHeight: 0,
             fontSize: 13,
-            mainStyle: {
-                height: 0
-            },
             typeOptions: [
                 {
                     label: 'xray-core'
@@ -151,10 +151,6 @@ export default {
     },
     mounted() {
         this.settingsStore.setNoError(true)
-        this.mainStyle.height = (document.body.clientHeight - 85) + 'px'
-        window.onresize = () => {
-            this.mainStyle.height = (document.body.clientHeight - 85) + 'px'
-        }
         const textarea = document.getElementById('logshow')
         // 监听这个dom的scroll事件
         textarea.addEventListener('scroll', () => {

@@ -6,17 +6,13 @@
 
         <div class="right-menu">
             <div>
-                <el-dropdown trigger="click">
-                    <el-button style="margin-top:13px" :icon="ArrowDown" link />
+                <el-dropdown trigger="click" popper-class="workspace-menu">
+                    <el-button class="settings-trigger" :aria-label="$t('navbar.setting')" :icon="ArrowDown" link />
                     <template #dropdown>
                         <el-dropdown-menu>
                             <el-dropdown-item @click.stop="openVersion">{{ $t('navbar.version') }}</el-dropdown-item>
-                            <el-dropdown placement='right-start' class="el-dropdown-menu__item" v-if="isAdmin">
-                                <span>
-                                    {{ $t('navbar.setting') }}
-                                </span>
-                                <template #dropdown>
-                                    <el-dropdown-menu>
+                            <template v-if="isAdmin">
+                                <el-dropdown-item disabled divided class="settings-menu-heading">{{ $t('navbar.setting') }}</el-dropdown-item>
                                         <el-dropdown-item @click="getTitle(); loginVisible = true">{{ $t('navbar.title')
                                         }}</el-dropdown-item>
                                         <el-dropdown-item @click="dialogVisible = true">{{ $t('navbar.password')
@@ -28,16 +24,16 @@
                                             }}</el-dropdown-item>
                                         <el-dropdown-item @click="getResetDay(); resetDayVisible = true">{{
                                             $t('navbar.resetDay') }}</el-dropdown-item>
-                                    </el-dropdown-menu>
-                                </template>
-                            </el-dropdown>
+                            </template>
                             <el-dropdown-item @click="handleSetLanguage('zh')" divided>中文</el-dropdown-item>
                             <el-dropdown-item @click="handleSetLanguage('en')">English</el-dropdown-item>
                         </el-dropdown-menu>
                     </template>
                 </el-dropdown>
-                <el-dialog :modal="false" :title="$t('navbar.changeTitle')" v-model="loginVisible" :width="dialogWidth">
-                    <el-input type="text" v-model="title" :placeholder="$t('navbar.inputTitle')"
+                <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.changeTitle')" v-model="loginVisible" width="460px">
+                    <p class="settings-description">{{ $t('settingsUi.titleHint') }}</p>
+                    <label class="settings-label" for="workspace-title">{{ $t('navbar.title') }}</label>
+                    <el-input id="workspace-title" type="text" v-model="title" :placeholder="$t('navbar.inputTitle')"
                         @keyup.enter="handleLoginInfo" />
                     <template #footer>
                         <span class="dialog-footer">
@@ -46,9 +42,10 @@
                         </span>
                     </template>
                 </el-dialog>
-                <el-dialog custom-class="ruleDialog" :modal="false" :title="$t('navbar.changeRules')"
-                    v-model="rulesVisible" :width="clashDialogWidth" :show-close="false">
-                    <el-input type="textarea" v-model="rules" :rows="12" :placeholder="$t('navbar.inputTitle')" />
+                <el-dialog class="workspace-dialog workspace-rules-dialog" append-to-body align-center :title="$t('navbar.changeRules')"
+                    v-model="rulesVisible" width="760px" >
+                    <p class="settings-description">{{ $t('settingsUi.rulesHint') }}</p>
+                    <el-input class="rules-editor" type="textarea" v-model="rules" :rows="14" :aria-label="$t('navbar.clashRules')" />
                     <template #footer>
                         <span class="dialog-footer">
                             <el-button @click="rulesVisible = false">{{ $t('cancel') }}</el-button>
@@ -57,22 +54,24 @@
                         </span>
                     </template>
                 </el-dialog>
-                <el-dialog :modal="false" :title="$t('navbar.versionTitle')" v-model="versionVisible"
-                    :width="dialogWidth">
-                    <p> version: {{ versionList.version }} </p>
-                    <p> gitVersion: {{ versionList.gitVersion.slice(0, 7) }} </p>
-                    <p> buildDate: {{ versionList.buildDate }} </p>
-                    <p> goVersion: {{ versionList.goVersion }} </p>
+                <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.versionTitle')" v-model="versionVisible"
+                    width="460px">
+                    <p class="settings-description">{{ $t('settingsUi.versionHint') }}</p>
+                    <dl class="version-details">
+                        <div v-for="(value, key) in versionList" :key="key"><dt>{{ key }}</dt><dd>{{ key === 'gitVersion' ? String(value || '').slice(0, 7) || '—' : value || '—' }}</dd></div>
+                    </dl>
                     <template #footer>
                         <span class="dialog-footer">
                             <el-button type="primary" @click="versionVisible = false">{{ $t('ok') }}</el-button>
                         </span>
                     </template>
                 </el-dialog>
-                <el-dialog :modal="false" :title="$t('navbar.resetTitle')" v-model="resetDayVisible"
-                    :width="dialogWidth">
+                <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.resetTitle')" v-model="resetDayVisible"
+                    width="460px">
+                    <p class="settings-description">{{ $t('navbar.meanClose') }}</p>
+                    <label class="settings-label">{{ $t('navbar.resetDay') }}</label>
                     <el-tooltip effect="dark" :content="$t('navbar.meanClose')" placement="top">
-                        <el-input-number size="small" v-model="resetDay" :min=0 :max=31></el-input-number>
+                        <el-input-number size="large" v-model="resetDay" :min=0 :max=31></el-input-number>
                     </el-tooltip>
                     <template #footer>
                         <span class="dialog-footer">
@@ -81,8 +80,10 @@
                         </span>
                     </template>
                 </el-dialog>
-                <el-dialog :modal="false" :title="$t('navbar.importExport')" v-model="importExportVisible"
-                    :width="dialogWidth">
+                <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.importExport')" v-model="importExportVisible"
+                    width="460px">
+                    <p class="settings-description">{{ $t('settingsUi.transferHint') }}</p>
+                    <div class="transfer-actions">
                     <el-tooltip effect="dark" :content="$t('navbar.exportTip')" placement="top">
                         <el-button type="primary" @click="downloadCsv(); importExportVisible = false">{{
                             $t('navbar.exportCsv')
@@ -93,15 +94,17 @@
                             <el-button type="primary">{{ $t('navbar.importCsv') }}</el-button>
                         </el-upload>
                     </el-tooltip>
+                    </div>
                 </el-dialog>
-                <el-dialog :modal="false" :title="$t('navbar.passwordTitle')" v-model="dialogVisible"
-                    :width="dialogWidth">
-                    <el-form :model="form" :rules="registerRules" ref="form" label-position="left">
-                        <el-form-item prop="password1">
+                <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.passwordTitle')" v-model="dialogVisible"
+                    width="460px">
+                    <p class="settings-description">{{ $t('settingsUi.passwordHint') }}</p>
+                    <el-form :model="form" :rules="registerRules" ref="form" label-position="top">
+                        <el-form-item prop="password1" :label="$t('inputPass')">
                             <el-input name="password1" :type="pwdType" v-model="form.password1"
                                 :placeholder="$t('inputPass')" show-password />
                         </el-form-item>
-                        <el-form-item prop="password2">
+                        <el-form-item prop="password2" :label="$t('inputPassAgain')">
                             <el-input name="password2" :type="pwdType" v-model="form.password2"
                                 :placeholder="$t('inputPassAgain')" show-password />
                         </el-form-item>
@@ -109,7 +112,7 @@
                     <template #footer>
                         <span class="dialog-footer">
                             <el-button @click="dialogVisible = false">{{ $t('cancel') }}</el-button>
-                            <el-button type="primary" @click="dialogVisible = false; changePass()">{{ $t('ok')
+                            <el-button type="primary" @click="changePass()">{{ $t('ok')
                             }}</el-button>
                         </span>
                     </template>
@@ -343,6 +346,7 @@ export default {
             this.versionList = result.data
         },
         async changePass() {
+            if (!await this.$refs.form.validate().catch(() => false)) return
             const formData = new FormData()
             if (this.form.password1 !== this.form.password2) {
                 ElMessage.error(this.$t('passDifferentError'))
@@ -356,6 +360,7 @@ export default {
                     message: this.$t('navbar.resetSuccess'),
                     type: 'success'
                 })
+                this.dialogVisible = false
                 await sleep(1000 * 2)
                 this.userStore.logout()
                 this.$router.replace('/login').catch()

@@ -1,5 +1,6 @@
 <template>
-    <div class="analytics-page">
+    <div class="analytics-page workspace-page">
+        <workspace-heading section="analytics" />
         <!-- 日期选择器 & 操作 -->
         <el-row class="toolbar" align="middle">
             <el-col :span="12">
@@ -206,10 +207,12 @@
 </template>
 
 <script>
+import WorkspaceHeading from '@/components/WorkspaceHeading/index.vue'
 import { triggerDailyReport } from '@/api/analytics'
 import { getStatsForDate, getWeekStats } from '@/utils/visitStats'
 
 export default {
+    components: { WorkspaceHeading },
     name: 'AnalyticsIndex',
     data() {
         const today = new Date().toISOString().slice(0, 10)

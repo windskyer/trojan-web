@@ -1,4 +1,16 @@
 export default {
+    settingsUi: {
+        titleHint: 'Set the site title shown in browser tabs and on the login page.',
+        rulesHint: 'Edit Clash subscription rules and save to apply changes.',
+        versionHint: 'View the installed system version and build information.',
+        transferHint: 'Back up or import user data with CSV files.',
+        passwordHint: 'Set a new password. Sign in again after saving.',
+    },
+    workspace: {
+        management: { title: 'Service management', subtitle: 'Manage service status, configuration and live logs.' },
+        users: { title: 'User management', subtitle: 'Manage accounts, traffic quotas and subscriptions.' },
+        analytics: { title: 'Visit analytics', subtitle: 'Explore traffic trends, visitor sources and devices.' },
+    },
     dashboardPage: {
         title: 'Dashboard',
         subtitle: 'Your traffic, server resources and visitor overview.',
