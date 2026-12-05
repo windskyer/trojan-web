@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 480 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
   <defs>
-    <linearGradient id="background" x1="16" y1="16" x2="496" y2="496" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8B5CF6"/>
-      <stop offset="1" stop-color="#4338CA"/>
+    <linearGradient id="letter" x1="160" y1="124" x2="324" y2="356" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A58CC4"/>
+      <stop offset="1" stop-color="#7A5C9B"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#background)"/>
-  <path d="M184 384V140h96a76 76 0 0 1 0 152h-96" stroke="white" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1.5" y="1.5" width="477" height="477" rx="110.5" fill="#FDFCF9" stroke="#DED6E8" stroke-width="3"/>
+  <path d="M160 356V124h92a72 72 0 0 1 0 144h-92" stroke="url(#letter)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
