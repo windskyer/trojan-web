@@ -1,11 +1,15 @@
 <template>
     <div class="dashboard-page">
-        <div class="overview-actions">
-            <el-button class="refresh-button" :loading="refreshing" @click="refreshData"><span aria-hidden="true">↻</span> {{ $t('refresh') }}</el-button>
-        </div>
-
         <section class="overview-banner">
-            <div class="banner-copy"><span class="banner-label">{{ settingsStore.docTitle || 'PP' }} / OVERVIEW</span><h2>{{ $t('dashboardPage.welcome') }}</h2><p>{{ $t('dashboardPage.bannerHint') }}</p><div class="update-status" role="status"><span class="status-dot" :class="{ warning: hasError, pending: !lastUpdated }"></span>{{ hasError ? $t('dashboardPage.partialError') : lastUpdated ? $t('dashboardPage.updated', { time: updatedTime }) : $t('dashboardPage.loading') }}</div></div>
+            <div class="banner-copy">
+                <span class="banner-label">{{ settingsStore.docTitle || 'PP' }} / OVERVIEW</span>
+                <h2>{{ $t('dashboardPage.welcome') }}</h2>
+                <p>{{ $t('dashboardPage.bannerHint') }}</p>
+                <div class="update-row">
+                    <div class="update-status" role="status"><span class="status-dot" :class="{ warning: hasError, pending: !lastUpdated }"></span>{{ hasError ? $t('dashboardPage.partialError') : lastUpdated ? $t('dashboardPage.updated', { time: updatedTime }) : $t('dashboardPage.loading') }}</div>
+                    <el-button class="refresh-button" :loading="refreshing" @click="refreshData"><span aria-hidden="true">↻</span> {{ $t('refresh') }}</el-button>
+                </div>
+            </div>
             <div class="banner-logo" aria-hidden="true"><brand-logo alt="" /></div>
         </section>
         <div v-if="hasError" class="error-notice" role="alert">{{ $t('dashboardPage.retryHint') }}</div>
@@ -167,15 +171,16 @@ export default {
 
 <style lang="scss" scoped>
 .dashboard-page { --el-color-primary: #6d4ce8; color: #332d46; padding: 24px 12px 16px; max-width: 1440px; margin: 0 auto; }
-.overview-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 .eyebrow { color: #a294b8; font-size: 9px; letter-spacing: 2px; font-weight: 650; }
-.refresh-button { border: 1px solid #e8e1f0; border-radius: 9px; color: #8c73ad; height: 38px; background: white; }
-.refresh-button :deep(span) { gap: 8px; }
+.update-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; }
+.refresh-button { border: 1px solid transparent; border-radius: 6px; color: #9279ad; height: 28px; padding: 0 8px; background: transparent; font-size: 11px; font-weight: 400; box-shadow: none; }
+.refresh-button:hover { background: #ffffff80; color: #6d4ce8; }
+.refresh-button :deep(span) { gap: 5px; }
 .overview-banner { background: radial-gradient(ellipse at 90% 50%, #ded1fb99, transparent 60%), #eee9fa; border: 1px solid #e7ddf6; border-radius: 22px; padding: 32px 36px; display: flex; justify-content: space-between; gap: 30px; align-items: center; margin-bottom: 24px; overflow: hidden; }
 .banner-label { font-size: 10px; color: #a18bba; letter-spacing: 1.5px; }
 .banner-copy h2 { font-size: 25px; font-weight: 650; margin: 16px 0 12px; color: #604780; }
 .banner-copy p { color: #9884ab; font-size: 12px; line-height: 1.8; margin: 0; }
-.update-status { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #a491b5; margin-top: 22px; line-height: 1.7; }
+.update-status { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #a491b5; margin-top: 0; line-height: 1.7; }
 .status-dot { background: #61ad8e; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .status-dot.warning { background: #d09a50; }.status-dot.pending { background: #b6a0d6; }
 .banner-logo { width: 116px; flex-shrink: 0; margin-right: 28px; transform: rotate(-10deg); padding: 10px; background: #ffffff88; border: 1px solid #fff; border-radius: 28px; box-shadow: 0 15px 35px #8565b318; }
