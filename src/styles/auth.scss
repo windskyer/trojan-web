@@ -11,6 +11,25 @@
 .login-header, .login-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 23px; font-weight: 750; letter-spacing: -.6px; }
 .brand img { border-radius: 10px; }
+.brand > span {
+    display: inline-block;
+    padding: .12em .16em;
+    font-family: 'Kaiti SC', STKaiti, KaiTi, 'Noto Serif SC', serif;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.35;
+    color: #7954c9;
+    transform: skewX(-5deg);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .brand > span {
+        background: linear-gradient(110deg, #8257df 0%, #368cd6 38%, #28a5a0 65%, #ce679b 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+}
 .language-button, .login-footer button, .text-button, .password-toggle { border: 0; background: transparent; cursor: pointer; font: inherit; }
 .language-button { padding: 9px 14px; color: #606078; border: 1px solid #e0e1ec; border-radius: 9px; font-size: 13px; }
 .login-layout { width: min(1060px, 100%); margin: 38px auto; display: grid; grid-template-columns: 1fr 1fr; background: white; border: 1px solid #e9e8f2; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 65px #29234c09; flex: 1; min-height: 600px; }
