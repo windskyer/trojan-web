@@ -494,7 +494,16 @@
             v-model="confirmVisible"
             :width="dialogWidth"
         >
-            {{ editUser }}
+            <div v-if="editUser">{{ editUser }}</div>
+            <div>
+                {{
+                    $t(
+                        commonType === 0
+                            ? 'user.deleteConfirmHint'
+                            : 'user.resetConfirmHint',
+                    )
+                }}
+            </div>
             <template #footer>
                 <span class="dialog-footer">
                     <el-button

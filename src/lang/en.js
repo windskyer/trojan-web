@@ -307,6 +307,8 @@ export default {
         modifyUser2: 'modify user ',
         userpass: 'username and password',
         delUser: 'delete user ',
+        deleteConfirmHint: 'Deletion cannot be undone. Are you sure you want to continue?',
+        resetConfirmHint: 'Used traffic will be reset to zero. Are you sure you want to continue?',
         patchReset: 'patch reset data?',
         resetUser: 'reset user ',
         data: ' data?',

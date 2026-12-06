@@ -328,6 +328,8 @@ export default {
         modifyUser2: '修改用户 ',
         userpass: '的用户名和密码',
         delUser: '确定删除用户 ',
+        deleteConfirmHint: '删除后无法恢复，确定要继续吗？',
+        resetConfirmHint: '重置后已用流量将清零，确定要继续吗？',
         patchReset: '确定重置以下用户流量?',
         resetUser: '确定重置用户 ',
         data: ' 的流量?',
