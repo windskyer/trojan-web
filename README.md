@@ -150,7 +150,7 @@ trojan-web/
 | `/free` | 免费落地页 | 公开 | 特定域名落地页，展示免费节点信息 |
 | `/pay/:emailB64` | 套餐支付 | 公开 | 扫码支付套餐 |
 | `/login` | 登录 | 公开 | 账号/邮箱 + 密码登录 |
-| `/register` | 注册 | 公开 | 用户名 + 密码 + 邮箱验证码注册 |
+| `/register` | 注册 | 公开 | 邮箱验证码注册，成功后自动登录并进入个人中心 |
 | `/reset-password` | 重置密码 | 公开 | 通过邮件链接设置新密码 |
 
 路由使用 **Hash 模式**（`createWebHashHistory`），无需服务器配置 history fallback。

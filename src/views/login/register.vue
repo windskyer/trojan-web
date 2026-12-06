@@ -43,7 +43,7 @@
         </section>
         <footer class="login-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegram"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
         <el-dialog v-model="showDialog" :title="$t('registerPage.successTitle')" class="register-success-dialog" :show-close="false" :close-on-click-modal="false" :close-on-press-escape="false" width="420px">
-            <div class="register-success"><div class="success-icon" aria-hidden="true">✓</div><h2>{{ $t('tgPopupTitle') }}</h2><el-button type="primary" :loading="redirecting" @click="goLogin">{{ $t('verify.goLogin') }}</el-button><p role="status">{{ $t('tgRedirectNote', { countdown: dialogCountdown }) }}</p></div>
+            <div class="register-success"><div class="success-icon" aria-hidden="true">✓</div><h2>{{ $t('tgPopupTitle') }}</h2><p>{{ $t('registerPage.autoLoginFailed') }}</p><el-button type="primary" :loading="redirecting" @click="goLogin">{{ $t('verify.goLogin') }}</el-button><p role="status">{{ $t('tgRedirectNote', { countdown: dialogCountdown }) }}</p></div>
         </el-dialog>
     </main>
 </template>
@@ -53,6 +53,7 @@ import BrandLogo from '@/components/BrandLogo'
 import { sendCode } from '@/api/email'
 import { register } from '@/api/permission'
 import { useSettingsStore } from '@/store/settings'
+import { useUserStore } from '@/store/user'
 
 const mailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -62,7 +63,8 @@ export default {
 
     setup() {
         const settingsStore = useSettingsStore()
-        return { settingsStore }
+        const userStore = useUserStore()
+        return { settingsStore, userStore }
     },
 
     data() {
@@ -74,6 +76,7 @@ export default {
             disposed: false,
             sending: false,
             registering: false,
+            registered: false,
             resendCountdown: 0,
             resendTimer: null,
             showDialog: false,
@@ -117,7 +120,7 @@ export default {
             localStorage.setItem('language', language)
         },
         editEmail() {
-            if (this.sending || this.registering || this.showDialog) return
+            if (this.sending || this.registering || this.registered) return
             this.codeSent = false
             this.verificationCode = ''
             this.$nextTick(() => this.$refs.emailInput?.focus())
@@ -127,7 +130,7 @@ export default {
         },
         /* ---------- 发送验证码 ---------- */
         async handleSendCode() {
-            if (this.sending || this.registering || this.resendCountdown > 0 || this.showDialog) return
+            if (this.sending || this.registering || this.resendCountdown > 0 || this.registered) return
             this.email = this.email.trim()
             if (!this.isEmailValid) {
                 this.$message.error(this.$t('mailError'))
@@ -168,7 +171,7 @@ export default {
 
         /* ---------- 注册 ---------- */
         async handleRegister() {
-            if (this.registering || this.sending || !this.codeSent || this.showDialog) return
+            if (this.registering || this.sending || !this.codeSent || this.registered) return
             if (!this.isEmailValid) {
                 this.$message.error(this.$t('mailError'))
                 return
@@ -186,16 +189,44 @@ export default {
                 const result = await register(formData)
                 if (this.disposed) return
                 if (result.message === 'success') {
-                    this.showDialog = true
-                    this.startDialogCountdown()
+                    this.registered = true
+                    clearInterval(this.resendTimer)
+                    await this.finishRegistration(result.data?.token)
                 } else {
                     this.$message.error(result.message || this.$t('registerFailed'))
                 }
             } catch {
-                this.$message.error(this.$t('registerFailed'))
+                if (this.disposed) return
+                if (this.registered) {
+                    this.showDialog = true
+                    this.startDialogCountdown()
+                } else {
+                    this.$message.error(this.$t('registerFailed'))
+                }
             } finally {
                 this.registering = false
             }
+        },
+
+        async finishRegistration(token) {
+            if (typeof token === 'string' && token.trim()) {
+                this.userStore.setToken(token)
+                try {
+                    await this.userStore.login()
+                } catch {
+                    this.userStore.logout()
+                    if (this.disposed) return
+                    this.showDialog = true
+                    this.startDialogCountdown()
+                    return
+                }
+                if (this.disposed) return
+                this.$message.success(this.$t('registerSuccess'))
+                await this.$router.replace(this.userStore.isAdmin ? '/dashboard' : '/user/info')
+                return
+            }
+            this.showDialog = true
+            this.startDialogCountdown()
         },
 
         startDialogCountdown() {

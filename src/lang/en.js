@@ -113,6 +113,7 @@ export default {
         haveAccount: 'Already have an account?',
         spamHint: 'No email yet? Check your spam folder or confirm your email address.',
         successTitle: 'Registration complete',
+        autoLoginFailed: 'Your account is ready. Please sign in with the account details sent to your email.',
     },
     loginPage: {
         eyebrow: 'YOUR EVERYDAY CONNECTION',

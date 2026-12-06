@@ -113,6 +113,7 @@ export default {
         haveAccount: '已有账户？',
         spamHint: '收不到邮件？请检查垃圾邮件文件夹，或确认邮箱填写正确。',
         successTitle: '注册成功',
+        autoLoginFailed: '账户已创建，请使用邮件中的账户信息登录。',
     },
     loginPage: {
         eyebrow: 'YOUR EVERYDAY CONNECTION',
