@@ -1,0 +1,32 @@
+@mixin lettering {
+    font-family: 'Kaiti SC', STKaiti, KaiTi, 'Noto Serif SC', serif;
+    font-weight: 700;
+    color: #7954c9;
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+        background: linear-gradient(110deg, #8257df 0%, #368cd6 38%, #28a5a0 65%, #ce679b 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+@mixin wordmark {
+    @include lettering;
+    display: inline-block;
+    padding: .12em .16em;
+    letter-spacing: .06em;
+    line-height: 1.35;
+    transform: skewX(-5deg);
+}
+
+@mixin heading {
+    @include lettering;
+    width: fit-content;
+    max-width: 100%;
+    padding: .08em .12em;
+    letter-spacing: .03em;
+    line-height: 1.5;
+    transform: skewX(-3deg);
+}

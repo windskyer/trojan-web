@@ -2,7 +2,7 @@
     <div class="pay-page">
         <div class="pay-container">
             <div class="card">
-                <h2><svg-icon icon-class="credit-card" /> {{ $t('user.free.planListTitle') }}</h2>
+                <h2><svg-icon icon-class="credit-card" /> <span class="page-title-text">{{ $t('user.free.planListTitle') }}</span></h2>
                 <div class="divider"></div>
 
                 <p class="subtitle">{{ $t('user.info.email') }}</p>
@@ -628,6 +628,9 @@ export default {
 }
 
 .card h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 12px;
     font-size: 17px;
     font-weight: 700;

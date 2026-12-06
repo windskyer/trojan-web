@@ -1,0 +1,30 @@
+@use './brand.scss';
+
+// Keep title styling shared across public pages and the authenticated workspace.
+#app {
+    .brand > span,
+    .free-brand > span {
+        @include brand.wordmark;
+    }
+
+    .brand-panel h1,
+    .form-heading h1,
+    .form-heading h2,
+    .hero-copy h1,
+    .workspace-heading h1,
+    .not-found-card h1,
+    .dashboard-page .banner-copy h2,
+    .dashboard-page .section-heading h2,
+    .dashboard-page .card-heading h2,
+    .info-page .card h2,
+    .free-page .section-heading h2,
+    .free-page .help-banner h2,
+    .pay-page .page-title-text {
+        @include brand.heading;
+    }
+
+    .app-breadcrumb .no-redirect {
+        @include brand.wordmark;
+        font-size: 16px;
+    }
+}
