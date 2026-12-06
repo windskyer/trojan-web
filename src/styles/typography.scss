@@ -22,9 +22,4 @@
     .pay-page .page-title-text {
         @include brand.heading;
     }
-
-    .app-breadcrumb .no-redirect {
-        @include brand.wordmark;
-        font-size: 16px;
-    }
 }
