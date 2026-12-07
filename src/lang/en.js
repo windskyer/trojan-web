@@ -56,6 +56,13 @@ export default {
         checkInbox: 'Follow the link in your email to reset your password. Check your spam folder if it has not arrived.',
         backToLogin: 'Back to sign in',
     },
+    accountLayout: {
+        tutorialHint: 'New here or having connection trouble? Open the installation, import and connection steps for your device.',
+        openTutorial: 'Open setup guide',
+        backToAccount: 'Back to account',
+        purchaseAccount: 'Purchase account',
+        planScopeHint: 'Node connections only; third-party AI memberships and credits are not included.',
+    },
     setupGuide: {
         "intro": "Choose your device and client, then follow these four steps. A guide is already open and you can switch at any time.",
         "chooseDevice": "Choose a device",
@@ -280,6 +287,7 @@ export default {
         dashboard: 'Dashboard',
         trojan: 'Management',
         user: 'User',
+        plans: 'Plans',
         analytics: 'Analytics'
     },
     navbar: {

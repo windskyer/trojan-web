@@ -81,6 +81,18 @@ export const constantRoutes = [
         ]
     },
     {
+        path: '/plans',
+        component: Layout,
+        children: [
+            {
+                path: '',
+                name: 'plans',
+                component: () => import('@/views/user/plans'),
+                meta: { title: 'plans', icon: 'credit-card' }
+            }
+        ]
+    },
+    {
         path: '/analytics',
         component: Layout,
         children: [
@@ -97,7 +109,7 @@ export const constantRoutes = [
 
 const router = createRouter({
     history: createWebHashHistory(),
-    scrollBehavior: () => ({ y: 0 }),
+    scrollBehavior: () => ({ top: 0 }),
     routes: constantRoutes
 })
 

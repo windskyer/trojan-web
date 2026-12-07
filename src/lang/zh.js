@@ -56,6 +56,13 @@ export default {
         checkInbox: '请前往邮箱按提示重置密码。如未收到，请检查垃圾邮件文件夹。',
         backToLogin: '返回登录',
     },
+    accountLayout: {
+        tutorialHint: '第一次使用或连接遇到问题？按设备查看安装、导入和连接步骤。',
+        openTutorial: '查看使用教程',
+        backToAccount: '返回个人信息',
+        purchaseAccount: '购买账号',
+        planScopeHint: '仅提供节点连接，不含第三方 AI 会员或额度。',
+    },
     setupGuide: {
         "intro": "选好设备和客户端，按下面四步完成连接。教程会默认展开，可随时切换。",
         "chooseDevice": "选择设备",
@@ -301,6 +308,7 @@ export default {
         dashboard: '首页',
         trojan: '管理',
         user: '用户',
+        plans: '套餐',
         analytics: '统计'
     },
     navbar: {

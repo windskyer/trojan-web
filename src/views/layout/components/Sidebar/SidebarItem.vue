@@ -80,6 +80,9 @@ export default {
             if (isExternal(this.basePath)) {
                 return this.basePath
             }
+            if (!routePath) {
+                return this.basePath
+            }
             return `${this.basePath}/${routePath}`.replace('//', '/')
         }
     }
