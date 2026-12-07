@@ -524,30 +524,38 @@
         <div ref="planSection" class="card plans-section" tabindex="-1" :aria-label="$t('user.info.planListTitle')">
             <div class="card-heading">
                 <span class="card-symbol" aria-hidden="true"><svg-icon icon-class="credit-card" /></span>
-                <h2>{{ $t('user.info.planListTitle') }}</h2>
+                <div>
+                    <h2>{{ $t('user.info.planListTitle') }}</h2>
+                    <p class="plans-hint">{{ $t('freePage.plansHint') }}</p>
+                </div>
             </div>
 
+            <plan-service-notice :support-url="supportBotLink" />
             <div v-if="paidPlans.length > 0" class="plan-grid">
-                <div
+                <article
                     v-for="plan in paidPlans"
                     :key="plan.name"
                     class="plan-card"
-                    @click="openPlanDialog(plan)"
                 >
-                    <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                    <p v-if="getPlanDescription(plan)" class="plan-desc">
-                        {{ getPlanDescription(plan) }}
-                    </p>
-                    <p class="plan-price">¥{{ formatPlanPrice(plan.price) }}</p>
-                    <p>
-                        {{ $t('user.info.planDuration') }}:
-                        {{ plan.duration_days }} {{ $t('user.days') }}
-                    </p>
-                    <p>
-                        {{ $t('user.info.planTraffic') }}:
-                        {{ plan.total_data_gb }}GB
-                    </p>
-                </div>
+                    <h3 class="plan-label">{{ getPlanLabel(plan) }}</h3>
+                    <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
+                    <p class="plan-price"><span class="plan-currency">¥</span>{{ formatPlanPrice(plan.price) }}</p>
+                    <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
+                    <dl class="plan-features">
+                        <div>
+                            <dt>{{ $t('planPresentation.totalTraffic') }}</dt>
+                            <dd>{{ plan.total_data_gb }}<span class="plan-unit">GB</span></dd>
+                        </div>
+                        <div>
+                            <dt>{{ $t('planPresentation.validity') }}</dt>
+                            <dd>{{ $t('planPresentation.days', { count: plan.duration_days }) }}</dd>
+                        </div>
+                    </dl>
+                    <button type="button" class="plan-select" @click="openPlanDialog(plan)">
+                        {{ $t('freePage.choosePlan') }}
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </article>
             </div>
             <p v-else>{{ $t('user.info.emptyPlans') }}</p>
         </div>
@@ -564,9 +572,7 @@
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
             <div v-if="selectedPlan" class="plan-dialog-content">
-                <p class="plan-dialog-price">
-                    ¥{{ formatPlanPrice(selectedPlan.price) }}
-                </p>
+                <plan-purchase-summary :plan="selectedPlan" :support-url="supportBotLink" />
 
                 <template v-if="!planOrderCreated">
                     <div class="plan-input-row">
@@ -740,6 +746,7 @@
 </template>
 
 <script>
+import { getPlanDisplayName, formatPlanAmount, getPlanPaymentNote } from '@/utils/planPresentation'
 import QrCodeDialog from '@/components/QrCodeDialog'
 import QrCodeCard from '@/components/QrCodeCard'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
@@ -971,11 +978,7 @@ export default {
             return readableBytes(Number(bytes || 0))
         },
         formatPlanPrice(price) {
-            const value = Number(price)
-            if (!Number.isFinite(value)) {
-                return '0.00'
-            }
-            return value.toFixed(2)
+            return formatPlanAmount(price)
         },
         decodePassword(password) {
             if (!password) {
@@ -1000,26 +1003,11 @@ export default {
             const normalizedPath = String(path).replace(/^\/+/, '')
             return `${normalizedBase}${normalizedPath}`
         },
-        getCurrentLocale() {
-            const locale = this.$i18n?.locale
-            return typeof locale === 'string' ? locale : locale?.value || 'en'
-        },
-        isZhLocale() {
-            return String(this.getCurrentLocale() || '')
-                .toLowerCase()
-                .startsWith('zh')
-        },
         getPlanLabel(plan) {
-            const zhLabel = plan?.label
-            const enLabel = plan?.label_en
-            const selected = this.isZhLocale() ? zhLabel : enLabel
-            return selected || zhLabel || enLabel || ''
+            return getPlanDisplayName(plan, this.$t)
         },
-        getPlanDescription(plan) {
-            const zhDesc = plan?.description
-            const enDesc = plan?.description_en
-            const selected = this.isZhLocale() ? zhDesc : enDesc
-            return selected || zhDesc || enDesc || ''
+        getPlanPaymentNote(plan) {
+            return getPlanPaymentNote(plan, this.$t)
         },
         async copyText(text) {
             try {
@@ -1702,6 +1690,7 @@ export default {
 }
 
 .plans-section {
+    container-type: inline-size;
     scroll-margin-top: calc(var(--workspace-header-height, 50px) + 20px);
 }
 
@@ -1710,62 +1699,165 @@ export default {
     outline-offset: 4px;
 }
 
-.plans-section .plan-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.plans-section .plan-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.plans-section .plan-price {
-    margin-top: auto;
-    padding-top: 12px;
+.plans-section .plans-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    word-break: normal;
 }
 
 .plan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
 
 .plan-card {
-    padding: 14px;
-    border-radius: 10px;
-    border: 1px solid var(--el-border-color-lighter);
-    background: var(--el-fill-color-extra-light);
-    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--el-border-color-light);
+    background: var(--el-bg-color);
     transition:
         transform 0.15s ease,
         box-shadow 0.15s ease,
         border-color 0.15s ease;
 }
 
-.plan-card:hover {
+.plan-card:hover,
+.plan-card:focus-within {
     transform: translateY(-2px);
     border-color: var(--el-color-primary-light-5);
     box-shadow: 0 10px 24px #8b67d414;
 }
 
 .plan-label {
-    margin: 0 0 6px;
+    margin: 0;
+    font-size: 15px;
     font-weight: 600;
-}
-
-.plan-desc {
-    margin: 0 0 8px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
-.plan-price {
-    margin: 0 0 8px;
-    font-size: 22px;
+
+.plan-card .plan-price {
+    margin: auto 0 0;
+    padding: 20px 0 0;
+    font-size: 30px;
     font-weight: 700;
     color: var(--el-color-primary);
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    font-variant-numeric: tabular-nums;
+    word-break: normal;
+}
+
+.plan-quota-badge {
+    align-self: flex-start;
+    margin-top: 10px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.plan-card .plan-payment-note {
+    min-height: 36px;
+    margin: 6px 0 14px;
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+    line-height: 1.6;
+    word-break: normal;
+}
+
+.plan-currency {
+    margin-right: 3px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.plan-features {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--el-border-color-lighter);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.plan-features > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.plan-features dt {
+    color: var(--el-text-color-secondary);
+}
+
+.plan-features dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.plan-unit {
+    margin-left: 4px;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.plan-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid var(--el-color-primary-light-8);
+    border-radius: 8px;
+    background: var(--el-color-primary-light-9);
+    color: var(--el-color-primary-dark-2);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.plan-select:hover {
+    background: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+    color: white;
+}
+
+.plan-select:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 3px;
+}
+
+@container (min-width: 460px) {
+    .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 760px) {
+    .plan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 1120px) {
+    .plan-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-card { transition: none; }
+    .plan-card:hover, .plan-card:focus-within { transform: none; }
 }
 
 .empty-text {
@@ -1784,13 +1876,6 @@ export default {
     gap: 12px;
 }
 
-.plan-dialog-price {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--el-color-primary);
-    text-align: center;
-}
 
 .plan-dialog-tip {
     margin: -4px 0 0;
@@ -2155,12 +2240,6 @@ export default {
         transform: rotate(360deg);
     }
 }
-@media (max-width: 1100px) {
-    .plans-section .plan-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 600px) {
     .info-page { padding: 18px 0 12px; gap: 14px; }
     .profile-overview, .profile-body, .profile-support { gap: 14px; }
@@ -2168,8 +2247,7 @@ export default {
 }
 
 @media (max-width: 480px) {
-    .account-fields,
-    .plans-section .plan-grid {
+    .account-fields {
         grid-template-columns: minmax(0, 1fr);
     }
 }

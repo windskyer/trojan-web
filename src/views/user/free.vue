@@ -610,7 +610,8 @@
 
                 </details>
             </section>
-            <section id="free-plans" class="plans-section"><div class="section-heading"><div><span class="section-kicker">FIND YOUR PLAN</span><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
+            <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><span class="section-kicker">FIND YOUR PLAN</span><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
+                <plan-service-notice :support-url="supportBotLink" />
                 <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
                 <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
                 <template v-else>
@@ -625,19 +626,18 @@
                         @click="openPlanDialog(plan)"
                     >
                         <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                        <p v-if="getPlanDescription(plan)" class="plan-desc">
-                            {{ getPlanDescription(plan) }}
-                        </p>
+                        <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
                         <p class="plan-price">
                             ¥{{ formatPlanPrice(plan.price) }}
                         </p>
+                        <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
                         <p>
-                            {{ $t('user.free.planDuration') }}:
-                            {{ plan.duration_days }} {{ $t('user.days') }}
+                            {{ $t('planPresentation.validity') }}:
+                            {{ $t('planPresentation.days', { count: plan.duration_days }) }}
                         </p>
                         <p>
-                            {{ $t('user.free.planTraffic') }}:
-                            {{ plan.total_data_gb }}GB
+                            {{ $t('planPresentation.totalTraffic') }}:
+                            {{ plan.total_data_gb }} GB
                         </p>
                         <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
                     </div>
@@ -663,9 +663,7 @@
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
             <div v-if="selectedPlan" class="plan-dialog-content">
-                <p class="plan-dialog-price">
-                    ¥{{ formatPlanPrice(selectedPlan.price) }}
-                </p>
+                <plan-purchase-summary :plan="selectedPlan" :support-url="supportBotLink" />
                 <template v-if="!planOrderCreated">
                     <div class="plan-input-row">
                         <el-input
@@ -830,6 +828,7 @@
 </template>
 
 <script>
+import { getPlanDisplayName, formatPlanAmount, getPlanPaymentNote } from '@/utils/planPresentation'
 import QrCodeDialog from '@/components/QrCodeDialog'
 import QrCodeCard from '@/components/QrCodeCard'
 import BrandLogo from '@/components/BrandLogo'
@@ -1009,11 +1008,7 @@ export default {
             return `${label} ${this.$t('user.info.nodeSuffix')}(${this.$t('user.info.clickToCopy')})`
         },
         formatPlanPrice(price) {
-            const value = Number(price)
-            if (!Number.isFinite(value)) {
-                return '0.00'
-            }
-            return value.toFixed(2)
+            return formatPlanAmount(price)
         },
         resolvePlanImage(path) {
             if (!path) {
@@ -1028,26 +1023,11 @@ export default {
             const normalizedPath = String(path).replace(/^\/+/, '')
             return `${normalizedBase}${normalizedPath}`
         },
-        getCurrentLocale() {
-            const locale = this.$i18n?.locale
-            return typeof locale === 'string' ? locale : locale?.value || 'en'
-        },
-        isZhLocale() {
-            return String(this.getCurrentLocale() || '')
-                .toLowerCase()
-                .startsWith('zh')
-        },
         getPlanLabel(plan) {
-            const zhLabel = plan?.label
-            const enLabel = plan?.label_en
-            const selected = this.isZhLocale() ? zhLabel : enLabel
-            return selected || zhLabel || enLabel || ''
+            return getPlanDisplayName(plan, this.$t)
         },
-        getPlanDescription(plan) {
-            const zhDesc = plan?.description
-            const enDesc = plan?.description_en
-            const selected = this.isZhLocale() ? zhDesc : enDesc
-            return selected || zhDesc || enDesc || ''
+        getPlanPaymentNote(plan) {
+            return getPlanPaymentNote(plan, this.$t)
         },
         async getFreeUserInfo() {
             this.freeLoading = true
@@ -1660,12 +1640,6 @@ export default {
     font-weight: 600;
 }
 
-.plan-desc {
-    margin: 0 0 8px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    line-height: 1.6;
-}
 
 .plan-price {
     margin: 0 0 8px;
@@ -1680,13 +1654,6 @@ export default {
     gap: 12px;
 }
 
-.plan-dialog-price {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--el-color-primary);
-    text-align: center;
-}
 
 .plan-dialog-tip {
     margin: -4px 0 0;
@@ -1985,7 +1952,6 @@ export default {
 .plan-card p { line-height: 1.8; margin: 8px 0; word-break: normal; overflow-wrap: anywhere; }
 .plan-card .plan-label { color: #5e476e; font-size: 16px; font-weight: 650; margin-bottom: 12px; }
 .plan-card .plan-price { font-size: 29px; color: #6d4ce8; margin: 20px 0; }
-.plan-card .plan-desc { line-height: 1.9; min-height: 42px; }
 .plan-card:hover { box-shadow: 0 10px 25px #7751970d; border-color: #b69bde; }
 .help-banner { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 30px 34px; background: #efebf8; border-radius: 18px; margin: 16px 0 32px; }
 .help-banner h2 { font-size: 19px; margin: 0 0 10px; color: #685077; }
@@ -2028,4 +1994,22 @@ export default {
 
 .device-hint { color: #a192b0; font-size: 12px; text-align: center; line-height: 1.8; padding: 12px 0 0; }
 .plan-select { display: block; padding-top: 18px; margin-top: 18px; border-top: 1px solid #f0eaf6; font-size: 12px; color: #9775ba; }
+
+.plan-card .plan-quota-badge {
+    align-self: flex-start;
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.plan-card .plan-payment-note {
+    margin: 6px 0 16px;
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+    line-height: 1.6;
+    word-break: normal;
+}
 </style>

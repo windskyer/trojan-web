@@ -18,27 +18,31 @@
 
                 <div class="divider"></div>
 
+                <plan-service-notice :support-url="supportBotLink" />
                 <div v-if="paidPlans.length > 0" class="plan-grid">
                     <div
                         v-for="plan in paidPlans"
                         :key="plan.name"
                         class="plan-card"
+                        role="button"
+                        tabindex="0"
+                        @keydown.enter.prevent="openPlanDialog(plan)"
+                        @keydown.space.prevent="openPlanDialog(plan)"
                         @click="openPlanDialog(plan)"
                     >
                         <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                        <p v-if="getPlanDescription(plan)" class="plan-desc">
-                            {{ getPlanDescription(plan) }}
-                        </p>
+                        <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
                         <p class="plan-price">
                             ¥{{ formatPlanPrice(plan.price) }}
                         </p>
+                        <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
                         <p>
-                            {{ $t('user.free.planDuration') }}:
-                            {{ plan.duration_days }} {{ $t('user.days') }}
+                            {{ $t('planPresentation.validity') }}:
+                            {{ $t('planPresentation.days', { count: plan.duration_days }) }}
                         </p>
                         <p>
-                            {{ $t('user.free.planTraffic') }}:
-                            {{ plan.total_data_gb }}GB
+                            {{ $t('planPresentation.totalTraffic') }}:
+                            {{ plan.total_data_gb }} GB
                         </p>
                     </div>
                 </div>
@@ -62,9 +66,7 @@
             :close-on-press-escape="false"
         >
             <div v-if="selectedPlan" class="plan-dialog-content">
-                <p class="plan-dialog-price">
-                    ¥{{ formatPlanPrice(selectedPlan.price) }}
-                </p>
+                <plan-purchase-summary :plan="selectedPlan" :support-url="supportBotLink" />
 
                 <template v-if="!planOrderCreated">
                     <div class="plan-input-row">
@@ -228,6 +230,7 @@
 </template>
 
 <script>
+import { getPlanDisplayName, formatPlanAmount, getPlanPaymentNote } from '@/utils/planPresentation'
 import QrCodeCard from '@/components/QrCodeCard'
 import { generateOrder, orderStatus, sendCode } from '@/api/email'
 import { planList } from '@/api/plan'
@@ -348,11 +351,7 @@ export default {
             }
         },
         formatPlanPrice(price) {
-            const value = Number(price)
-            if (!Number.isFinite(value)) {
-                return '0.00'
-            }
-            return value.toFixed(2)
+            return formatPlanAmount(price)
         },
         resolvePlanImage(path) {
             if (!path) {
@@ -367,26 +366,11 @@ export default {
             const normalizedPath = String(path).replace(/^\/+/, '')
             return `${normalizedBase}${normalizedPath}`
         },
-        getCurrentLocale() {
-            const locale = this.$i18n?.locale
-            return typeof locale === 'string' ? locale : locale?.value || 'en'
-        },
-        isZhLocale() {
-            return String(this.getCurrentLocale() || '')
-                .toLowerCase()
-                .startsWith('zh')
-        },
         getPlanLabel(plan) {
-            const zhLabel = plan?.label
-            const enLabel = plan?.label_en
-            const selected = this.isZhLocale() ? zhLabel : enLabel
-            return selected || zhLabel || enLabel || ''
+            return getPlanDisplayName(plan, this.$t)
         },
-        getPlanDescription(plan) {
-            const zhDesc = plan?.description
-            const enDesc = plan?.description_en
-            const selected = this.isZhLocale() ? zhDesc : enDesc
-            return selected || zhDesc || enDesc || ''
+        getPlanPaymentNote(plan) {
+            return getPlanPaymentNote(plan, this.$t)
         },
         async copyText(text) {
             try {
@@ -690,12 +674,6 @@ export default {
     font-weight: 600;
 }
 
-.plan-desc {
-    margin: 0 0 8px;
-    color: var(--el-text-color-secondary);
-    font-size: 12px;
-    line-height: 1.6;
-}
 
 .plan-price {
     margin: 0 0 8px;
@@ -720,13 +698,6 @@ export default {
     gap: 12px;
 }
 
-.plan-dialog-price {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--el-color-primary);
-    text-align: center;
-}
 
 .plan-dialog-tip {
     margin: -4px 0 0;
@@ -932,5 +903,23 @@ export default {
     to {
         transform: rotate(360deg);
     }
+}
+
+.plan-card .plan-quota-badge {
+    align-self: flex-start;
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.plan-card .plan-payment-note {
+    margin: 6px 0 16px;
+    font-size: 11px;
+    color: var(--el-text-color-secondary);
+    line-height: 1.6;
+    word-break: normal;
 }
 </style>

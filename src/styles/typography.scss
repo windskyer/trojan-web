@@ -16,10 +16,9 @@
     .dashboard-page .banner-copy h2,
     .dashboard-page .section-heading h2,
     .dashboard-page .card-heading h2,
-    .info-page .card h2,
-    .free-page .section-heading h2,
-    .free-page .help-banner h2,
-    .pay-page .page-title-text {
+    .info-page .card:not(.plans-section) h2,
+    .free-page .section-heading:not(.plans-heading) h2,
+    .free-page .help-banner h2 {
         @include brand.heading;
     }
 }

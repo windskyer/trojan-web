@@ -49,6 +49,8 @@ declare module 'vue' {
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     ElUpload: typeof import('element-plus/es')['ElUpload']
     Hamburger: typeof import('./src/components/Hamburger/index.vue')['default']
+    PlanPurchaseSummary: typeof import('./src/components/PlanPurchaseSummary/index.vue')['default']
+    PlanServiceNotice: typeof import('./src/components/PlanServiceNotice/index.vue')['default']
     QrCodeCard: typeof import('./src/components/QrCodeCard/index.vue')['default']
     QrCodeDialog: typeof import('./src/components/QrCodeDialog/index.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

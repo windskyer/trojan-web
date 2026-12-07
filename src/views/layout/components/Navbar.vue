@@ -178,7 +178,7 @@ export default {
             rulesVisible: false,
             title: '',
             rules: '',
-            resetDay: 1,
+            resetDay: 0,
             form: {
                 password1: '',
                 password2: ''
