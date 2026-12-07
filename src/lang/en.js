@@ -56,6 +56,73 @@ export default {
         checkInbox: 'Follow the link in your email to reset your password. Check your spam folder if it has not arrived.',
         backToLogin: 'Back to sign in',
     },
+    setupGuide: {
+        "intro": "Choose your device and client, then follow these four steps. A guide is already open and you can switch at any time.",
+        "chooseDevice": "Choose a device",
+        "chooseClient": "Choose a client",
+        "installTitle": "Install the client",
+        "importTitle": "Copy and import your subscription",
+        "connectTitle": "Select a node and connect",
+        "verifyTitle": "Check the connection",
+        "download": "Download {name}",
+        "copySubscription": "Copy the matching subscription URL",
+        "copied": "Subscription URL copied",
+        "copySuccess": "Return to the client and paste the link into its subscription URL field.",
+        "copyFailed": "Copy failed. Allow clipboard access and retry, or manually copy the subscription address shown on the page.",
+        "subscriptionMissing": "The subscription is not ready. Wait for account details to load, or refresh and try again.",
+        "privateLink": "Your subscription URL contains account credentials. Import it only into your own client; do not publish it or upload it to third-party converters.",
+        "versionNote": "Menu labels may vary between versions.",
+        "officialReference": "Developer page and documentation",
+        "verifyDesktop": "Check that the client is running and system proxy is enabled, then test the website you need in a browser. A latency result is only a reference; confirm that actual pages load.",
+        "verifyMobile": "Check that the client reports Connected or Running, then test a website or app. A VPN or key icon means the connection has started; check that content actually loads.",
+        "troubleshooting": "Troubleshooting",
+        "contactSupport": "Still stuck? Contact support",
+        "clients": {
+            "shadowrocket": {
+                "install": "Install Shadowrocket using your own App Store account. Price and regional availability are shown in the store; the client purchase is separate from the node plan.",
+                "import": "Copy the URL below. In Shadowrocket, tap + on Home, select Subscribe as the type, paste the URL, add a recognizable remark and save. Wait for the node list to load.",
+                "connect": "Select a node on Home. Choose Config under Global Routing as needed, then turn on the connection switch. Confirm the system request to add a VPN configuration on first use."
+            },
+            "stash": {
+                "install": "Install Stash from the App Store using your own account. Check the store for pricing and supported devices. A node plan does not include the client purchase.",
+                "import": "Copy the URL below. Tap the current configuration name on Home to open the configuration list. Choose Download from URL, paste the link and download it. Select the new configuration.",
+                "connect": "Return to Home and check that the imported configuration is selected. Choose a node in the proxy group, then tap Start. Allow the system to add a VPN configuration on first use."
+            },
+            "clashVerge": {
+                "install": "Download a Windows installer matching your system architecture (x64 or arm64) from the project releases. Install and open Clash Verge Rev; source archives are not installers.",
+                "import": "Copy the URL below. Open Profiles and paste the link into the subscription field to import it. If using New, choose a remote profile and enter the URL. Select the profile card after downloading.",
+                "connect": "Open Proxies and choose a node in a group provided by the configuration. Rule mode is suitable for routine use. Enable System Proxy on Home or in Settings and keep the client running."
+            },
+            "v2rayn": {
+                "install": "Download a Windows release for your architecture from the v2rayN project. Extract the entire package before running v2rayN.exe; do not run it inside the archive.",
+                "import": "Copy the URL below. Open Subscription Groups and its settings, add a group, paste the link into the URL field and save. Update that group from the main window; use the non-proxy update option for first-time setup if needed.",
+                "connect": "Select a node and set it as the active server. Choose Automatically configure system proxy from the main window or tray menu, then keep the application running."
+            },
+            "clashMeta": {
+                "install": "Download a Clash Meta for Android APK matching your device architecture from MetaCubeX releases. Check device information; most 64-bit ARM phones use arm64-v8a.",
+                "import": "Copy the URL below. Open Profiles, tap + and choose URL import. Enter a name and the URL, then save. After downloading, select the new profile to activate it.",
+                "connect": "Return to Home and start the service. Confirm the Android VPN connection request on first use. Choose a node in Proxies and use the configuration’s Rule mode for routine use. The service should report Running."
+            }
+        },
+        "faq": {
+            "empty": {
+                "question": "No nodes after import, or an invalid configuration error?",
+                "answer": "Select the correct client here, copy its matching subscription URL, then update and activate that profile. Do not enter a login page, payment page or individual node link as a subscription URL. Also check account expiry and remaining data."
+            },
+            "connection": {
+                "question": "Connected, but websites do not load?",
+                "answer": "Check that your underlying Wi-Fi or mobile connection works and that your account has time and data remaining. Update the subscription and try another node. On Windows, check System Proxy; on mobile, check for another active VPN. A single unavailable platform may also have its own account or regional requirements."
+            },
+            "disconnect": {
+                "question": "No internet after exiting the client?",
+                "answer": "On Windows, disable or clear System Proxy in the client before exiting. On mobile, disconnect the corresponding VPN. Remove any leftover system proxy settings before testing the normal connection again."
+            },
+            "refresh": {
+                "question": "What about renewal, node updates or a new device?",
+                "answer": "After renewal, refresh this page to check time and data, then update the subscription in your client. Import the same account subscription on a new device, subject to the service’s device and connection limits. When contacting support, include device details, client version and an error screenshot with passwords and the full subscription URL hidden."
+            }
+        }
+    },
     planPresentation: {
         shortTerm: 'Short-term Plan',
         monthly: 'Monthly Plan',
