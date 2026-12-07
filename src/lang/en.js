@@ -57,6 +57,8 @@ export default {
         backToLogin: 'Back to sign in',
     },
     accountLayout: {
+        availablePlans: 'Available plans',
+        browsePlans: 'View plans',
         tutorialHint: 'New here or having connection trouble? Open the installation, import and connection steps for your device.',
         openTutorial: 'Open setup guide',
         backToAccount: 'Back to account',

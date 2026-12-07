@@ -57,6 +57,8 @@ export default {
         backToLogin: '返回登录',
     },
     accountLayout: {
+        availablePlans: '可选套餐',
+        browsePlans: '查看套餐',
         tutorialHint: '第一次使用或连接遇到问题？按设备查看安装、导入和连接步骤。',
         openTutorial: '查看使用教程',
         backToAccount: '返回个人信息',

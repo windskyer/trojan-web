@@ -184,6 +184,8 @@
             </div>
         </div>
 
+        <plan-overview @browse="openRenewalPlans" />
+
         <el-dialog v-model="renewalVisible" class="workspace-dialog renewal-dialog"
             :title="$t('user.info.planListTitle')" width="min(1180px, calc(100vw - 32px))"
             align-center append-to-body destroy-on-close
