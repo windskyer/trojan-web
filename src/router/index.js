@@ -82,6 +82,7 @@ export const constantRoutes = [
     },
     {
         path: '/plans',
+        hidden: true,
         component: Layout,
         children: [
             {

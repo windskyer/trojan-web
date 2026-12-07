@@ -20,7 +20,6 @@
         </qr-code-card>
         <template #footer>
             <div class="qr-share-dialog__actions">
-                <el-button @click="$emit('update:modelValue', false)">{{ $t('qrCode.done') }}</el-button>
                 <el-button type="primary" :icon="copied ? Check : CopyDocument" :disabled="!value" @click="copyLink">
                     {{ copied ? $t('qrCode.copied') : $t('qrCode.copyLink') }}
                 </el-button>
@@ -142,7 +141,7 @@ export default {
 .qr-share-dialog__render { width: 100%; max-width: 240px; }
 .qr-share-dialog__error { margin: 0; color: #9b8da9; font-size: 12px; line-height: 1.8; }
 .qr-share-dialog.workspace-dialog .el-dialog__footer { margin-top: 20px; padding: 0; border: 0; }
-.qr-share-dialog__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qr-share-dialog__actions { display: grid; grid-template-columns: 1fr; }
 .qr-share-dialog__actions .el-button { margin: 0; min-width: 0; padding-inline: 12px; }
 .qr-share-dialog__actions .el-button + .el-button { margin-left: 0; }
 

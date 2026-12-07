@@ -169,7 +169,7 @@
                         <dd>{{ user.expiryDate || '—' }}</dd>
                     </dl>
                     <div class="expiry-actions">
-                        <el-button :type="remainDays <= 7 ? 'danger' : 'primary'" @click="goToPlans">{{ renewButtonText }}</el-button>
+                        <el-button :type="remainDays <= 7 ? 'danger' : 'primary'" @click="openRenewalPlans">{{ renewButtonText }}</el-button>
                     </div>
                 </section>
 
@@ -184,6 +184,15 @@
             </div>
         </div>
 
+        <el-dialog v-model="renewalVisible" class="workspace-dialog renewal-dialog"
+            :title="$t('user.info.planListTitle')" width="min(1180px, calc(100vw - 32px))"
+            align-center append-to-body destroy-on-close
+            :show-close="!renewalCheckoutActive"
+            :close-on-click-modal="!renewalCheckoutActive"
+            :close-on-press-escape="!renewalCheckoutActive"
+            @closed="renewalCheckoutActive = false">
+            <plan-selector :username="renewalUsername" @checkout-change="renewalCheckoutActive = $event" @renewed="getUserInfo" />
+        </el-dialog>
         <qr-code-dialog v-model="qrcodeVisible" :value="shareLink" @closed="shareLink = ''" />
         <el-drawer v-model="tutorialVisible" :title="$t('user.free.tutorialTitle')" size="620px" class="setup-guide-drawer" append-to-body destroy-on-close>
             <setup-guide :subscription-url="subscribeUrl" :support-url="supportBotLink" />
@@ -216,11 +225,12 @@ export default {
                 totalGB: 0,
                 expiryDate: '',
                 links: [],
-            }, tutorialVisible: false, qrcodeVisible: false, shareLink: '' }
+            }, tutorialVisible: false, renewalVisible: false, renewalCheckoutActive: false, qrcodeVisible: false, shareLink: '' }
     },
     created() { this.getUserInfo() },
-    watch: { '$route.query.username'() { this.getUserInfo() } },
+    watch: { '$route.query.username'() { this.renewalVisible = false; this.renewalCheckoutActive = false; this.getUserInfo() } },
     computed: {
+        renewalUsername() { return typeof this.$route.query.username === 'string' ? this.$route.query.username : '' },
         accountFields() {
             return [
                 { key: 'username', label: this.$t('user.info.username'), value: this.user.username },
@@ -299,9 +309,8 @@ export default {
         },
     },
     methods: {
-        goToPlans() {
-            const username = this.$route.query.username
-            return this.$router.push({ path: '/plans', query: username ? { username } : {} })
+        openRenewalPlans() {
+            this.renewalVisible = true
         },
         bytesToGB(bytes) {
             const value = Number(bytes)
@@ -810,4 +819,11 @@ export default {
     .card { padding: 18px; }
 }
 @media (max-width: 480px) { .account-fields { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<style>
+.renewal-dialog.workspace-dialog .el-dialog__body {
+    max-height: max(160px, calc(100dvh - 180px));
+    overflow-y: auto;
+}
 </style>

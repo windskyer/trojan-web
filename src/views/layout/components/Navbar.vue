@@ -60,11 +60,6 @@
                     <dl class="version-details">
                         <div v-for="(value, key) in versionList" :key="key"><dt>{{ key }}</dt><dd>{{ key === 'gitVersion' ? String(value || '').slice(0, 7) || '—' : value || '—' }}</dd></div>
                     </dl>
-                    <template #footer>
-                        <span class="dialog-footer">
-                            <el-button type="primary" @click="versionVisible = false">{{ $t('ok') }}</el-button>
-                        </span>
-                    </template>
                 </el-dialog>
                 <el-dialog class="workspace-dialog" append-to-body align-center :title="$t('navbar.resetTitle')" v-model="resetDayVisible"
                     width="460px">
