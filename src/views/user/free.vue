@@ -12,16 +12,111 @@
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
             <section id="free-access" class="access-section">
                 <div class="section-heading"><div><h2>{{ $t('freePage.accessTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.accessHint') }}</span></div>
-                <div v-if="freeLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
-                <div v-else-if="freeError" class="load-state error-state" role="alert"><p>{{ $t('user.free.fetchFail') }}</p><el-button @click="getFreeUserInfo">{{ $t('freePage.retry') }}</el-button></div>
-                <div v-else class="access-grid">
-                    <aside class="account-panel">
-                        <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
-                        <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
-                        <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
-                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
-                    </aside>
-                    <div class="access-primary">
+                <div class="access-grid">
+                    <div class="access-sidebar">
+                        <div v-if="freeLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
+                        <div v-else-if="freeError" class="load-state error-state" role="alert"><p>{{ $t('user.free.fetchFail') }}</p><el-button @click="getFreeUserInfo">{{ $t('freePage.retry') }}</el-button></div>
+                        <template v-else>
+                            <aside class="account-panel">
+                                <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
+                                <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
+                                <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
+                                <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
+                            </aside>
+                            <details class="nodes-details">
+                                <summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
+                                <div class="links">
+                                    <div
+                                        v-for="(link, index) in links"
+                                        :key="`${link}-${index}`"
+                                        class="link-block node-block"
+                                    >
+                                        <p>{{ getLinkLabel(link, index) }}</p>
+                                        <div class="link-row">
+                                            <button type="button" class="link-text" @click="copyText(link)">
+                                                {{ link }}
+                                            </button>
+                                            <div class="link-actions">
+                                                <el-button
+                                                    class="link-action"
+                                                    :aria-label="$t('user.info.qrcode')"
+                                                    type="primary"
+                                                    plain
+                                                    size="small"
+                                                    @click="showQRCode(link)"
+                                                >
+                                                    <el-tooltip
+                                                        :content="$t('user.info.qrcode')"
+                                                        placement="top"
+                                                    >
+                                                        <el-icon><Grid /></el-icon>
+                                                    </el-tooltip>
+                                                </el-button>
+                                                <el-button
+                                                    class="link-action"
+                                                    :aria-label="$t('user.info.openLink')"
+                                                    type="info"
+                                                    plain
+                                                    size="small"
+                                                    @click="openLink(link)"
+                                                >
+                                                    <el-tooltip
+                                                        :content="$t('user.info.openLink')"
+                                                        placement="top"
+                                                    >
+                                                        <el-icon><LinkIcon /></el-icon>
+                                                    </el-tooltip>
+                                                </el-button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p v-if="!links.length" class="empty-text">
+                                        {{ $t('user.free.emptyLinks') }}
+                                    </p>
+                                </div>
+
+                            </details>
+                        </template>
+                        <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
+                            <plan-service-notice :support-url="supportBotLink" />
+                            <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
+                            <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
+                            <template v-else>
+                            <div v-if="paidPlans.length > 0" class="plan-grid">
+                                <div
+                                    v-for="plan in paidPlans"
+                                    :key="plan.name"
+                                    class="plan-card"
+                                    role="button" tabindex="0"
+                                    @keydown.enter.prevent="openPlanDialog(plan)"
+                                    @keydown.space.prevent="openPlanDialog(plan)"
+                                    @click="openPlanDialog(plan)"
+                                >
+                                    <p class="plan-label">{{ getPlanLabel(plan) }}</p>
+                                    <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
+                                    <p class="plan-price">
+                                        ¥{{ formatPlanPrice(plan.price) }}
+                                    </p>
+                                    <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
+                                    <p>
+                                        {{ $t('planPresentation.validity') }}:
+                                        {{ $t('planPresentation.days', { count: plan.duration_days }) }}
+                                    </p>
+                                    <p>
+                                        {{ $t('planPresentation.totalTraffic') }}:
+                                        {{ plan.total_data_gb }} GB
+                                    </p>
+                                    <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
+                                </div>
+                            </div>
+                            <p v-else class="empty-text">
+                                {{ $t('user.free.emptyPlans') }}
+                            </p>
+
+                            </template>
+                        </section>
+                    </div>
+                    <div v-if="!freeLoading && !freeError" class="access-primary">
                 <div class="trial-card">
                     <p class="subtitle">{{ $t('user.free.trialTitle') }}</p>
                     <p class="trial-description">
@@ -145,96 +240,6 @@
                     </div>
 
                 </div>
-                <details v-if="!freeLoading && !freeError" class="nodes-details"><summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
-                <div class="links">
-                    <div
-                        v-for="(link, index) in links"
-                        :key="`${link}-${index}`"
-                        class="link-block node-block"
-                    >
-                        <p>{{ getLinkLabel(link, index) }}</p>
-                        <div class="link-row">
-                            <button type="button" class="link-text" @click="copyText(link)">
-                                {{ link }}
-                            </button>
-                            <div class="link-actions">
-                                <el-button
-                                    class="link-action"
-                                    :aria-label="$t('user.info.qrcode')"
-                                    type="primary"
-                                    plain
-                                    size="small"
-                                    @click="showQRCode(link)"
-                                >
-                                    <el-tooltip
-                                        :content="$t('user.info.qrcode')"
-                                        placement="top"
-                                    >
-                                        <el-icon><Grid /></el-icon>
-                                    </el-tooltip>
-                                </el-button>
-                                <el-button
-                                    class="link-action"
-                                    :aria-label="$t('user.info.openLink')"
-                                    type="info"
-                                    plain
-                                    size="small"
-                                    @click="openLink(link)"
-                                >
-                                    <el-tooltip
-                                        :content="$t('user.info.openLink')"
-                                        placement="top"
-                                    >
-                                        <el-icon><LinkIcon /></el-icon>
-                                    </el-tooltip>
-                                </el-button>
-                            </div>
-                        </div>
-                    </div>
-                    <p v-if="!links.length" class="empty-text">
-                        {{ $t('user.free.emptyLinks') }}
-                    </p>
-                </div>
-
-                </details>
-            </section>
-            <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
-                <plan-service-notice :support-url="supportBotLink" />
-                <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
-                <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
-                <template v-else>
-                <div v-if="paidPlans.length > 0" class="plan-grid">
-                    <div
-                        v-for="plan in paidPlans"
-                        :key="plan.name"
-                        class="plan-card"
-                        role="button" tabindex="0"
-                        @keydown.enter.prevent="openPlanDialog(plan)"
-                        @keydown.space.prevent="openPlanDialog(plan)"
-                        @click="openPlanDialog(plan)"
-                    >
-                        <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                        <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
-                        <p class="plan-price">
-                            ¥{{ formatPlanPrice(plan.price) }}
-                        </p>
-                        <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
-                        <p>
-                            {{ $t('planPresentation.validity') }}:
-                            {{ $t('planPresentation.days', { count: plan.duration_days }) }}
-                        </p>
-                        <p>
-                            {{ $t('planPresentation.totalTraffic') }}:
-                            {{ plan.total_data_gb }} GB
-                        </p>
-                        <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
-                    </div>
-                </div>
-                <p v-else class="empty-text">
-                    {{ $t('user.free.emptyPlans') }}
-                </p>
-
-                </template>
             </section>
             <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} <svg-icon icon-class="arrow-up-right" /></a></section>
             <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
@@ -1326,6 +1331,9 @@ export default {
 .section-caption { font-size: 12px; line-height: 1.7; color: var(--el-text-color-secondary); }
 .access-section, .plans-section { scroll-margin-top: 20px; margin-bottom: 28px; }
 .access-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.access-sidebar { display: grid; gap: 20px; min-width: 0; }
+.access-sidebar .plans-section { min-width: 0; margin-bottom: 0; }
+.access-sidebar .plan-grid { grid-template-columns: minmax(0, 1fr); }
 .access-primary { min-width: 0; }
 .trial-card, .tutorial-card, .account-panel, .nodes-details, .load-state { padding: 22px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; }
 .trial-card { margin-bottom: 20px; }
@@ -1345,7 +1353,10 @@ export default {
 .account-note { display: flex; gap: 8px; color: var(--el-text-color-secondary); }
 .account-note p { margin: 0; font-size: 12px; line-height: 1.7; }
 .account-register { display: block; padding: 10px; margin-top: 18px; border: 1px solid var(--el-border-color); border-radius: 9px; text-align: center; font-size: 12px; color: var(--el-color-primary-dark-2); }
-.nodes-details { margin-top: 20px; }
+.nodes-details { min-width: 0; }
+.nodes-details .link-row { flex-wrap: wrap; }
+.nodes-details .link-text { flex-basis: 100%; white-space: normal; }
+.nodes-details .link-actions { margin-left: 0; }
 .nodes-details summary { cursor: pointer; font-size: 13px; }
 .nodes-details summary span { margin-left: 8px; color: var(--el-color-primary); }
 .nodes-details .links { margin-top: 16px; }
@@ -1378,6 +1389,7 @@ export default {
     .quick-steps { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
     .quick-steps p { margin-top: 3px; }
     .access-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .access-sidebar { gap: 16px; }
     .account-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
     .account-metrics > div:last-child { grid-column: 1 / -1; }
     .link-row { flex-wrap: wrap; }
