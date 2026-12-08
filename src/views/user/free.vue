@@ -7,7 +7,10 @@
         <div class="page-width free-content">
             <section class="free-hero">
                 <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
-
+                <a class="hero-connect" href="#free-access" @click.prevent="scrollToSection('free-access')">
+                    <span class="hero-connect-icon" aria-hidden="true"><svg-icon icon-class="free" /></span>
+                    <span>{{ $t('freePage.start') }} <span aria-hidden="true">→</span></span>
+                </a>
             </section>
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
             <section id="free-access" class="access-section">
@@ -23,7 +26,7 @@
                                 <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
                                 <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
                             </aside>
-                            <details class="nodes-details">
+                            <details class="nodes-details" open>
                                 <summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
                                 <div class="links">
                                     <div
@@ -1352,13 +1355,31 @@ export default {
 .free-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 24px; font-size: 11px; color: var(--el-text-color-secondary); }
 .free-footer button { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .free-page :is(button, a, summary, [role='button']):focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
+.free-hero { display: grid; grid-template-columns: minmax(0, 1fr) 180px; align-items: center; gap: 36px; padding: 36px; }
+.hero-copy h1 { font-size: clamp(28px, 3vw, 38px); line-height: 1.4; margin-bottom: 18px; }
+.hero-copy > p { max-width: 720px; font-size: 16px; line-height: 1.9; }
+.hero-actions { margin: 24px 0 18px; font-size: 16px; gap: 24px; }
+.hero-actions .primary-link { min-height: 48px; box-sizing: border-box; padding: 12px 22px; }
+.hero-tags { font-size: 14px; }
+.hero-connect { display: grid; justify-items: center; gap: 16px; padding: 20px 12px; border: 1px solid var(--el-color-primary-light-7); border-radius: 24px; background: var(--el-color-primary-light-9); color: var(--el-color-primary-dark-2); font-size: 14px; font-weight: 600; }
+.hero-connect-icon { display: grid; place-items: center; width: 100px; height: 100px; border-radius: 50%; background: var(--el-bg-color); color: var(--el-color-primary); }
+.hero-connect-icon .svg-icon { width: 56px; height: 56px; }
+.hero-connect:hover { border-color: var(--el-color-primary); }
+.quick-steps li { padding: 20px; gap: 14px; }
+.quick-steps li > span { font-size: 22px; line-height: 1.5; }
+.quick-steps strong { font-size: 16px; line-height: 1.7; }
+.quick-steps p { font-size: 14px; }
 @media (max-width: 768px) {
     .page-width { width: calc(100% - 32px); }
     .free-header nav { gap: 12px; }
     .free-brand { font-size: 17px; }
     .free-content { padding-top: 16px; }
     .free-hero, .trial-card, .tutorial-card, .account-panel, .nodes-details { padding: 18px; }
-    .hero-copy h1 { font-size: 21px; }
+    .free-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero-copy h1 { font-size: 28px; }
+    .hero-connect { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 16px; padding: 14px; border-radius: 14px; }
+    .hero-connect-icon { width: 52px; height: 52px; }
+    .hero-connect-icon .svg-icon { width: 30px; height: 30px; }
     .quick-steps { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
     .quick-steps p { margin-top: 3px; }
     .access-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }

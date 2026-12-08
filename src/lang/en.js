@@ -163,7 +163,7 @@ export default {
         navigation: 'Page navigation',
         headline: 'Explore more.',
         headlineAccent: 'Start with a free trial.',
-        description: 'Try without signing up. Copy a node, import it into your client and follow the guide to connect.',
+        description: 'No signup needed. Click “Start free trial” to get a node, then follow the device guide below to import it and connect.',
         start: 'Start free trial',
         viewPlans: 'Explore plans',
         noSignup: 'No signup required',
