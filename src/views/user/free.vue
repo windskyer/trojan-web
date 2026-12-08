@@ -77,43 +77,40 @@
 
                             </details>
                         </template>
-                        <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
-                            <plan-service-notice :support-url="supportBotLink" />
-                            <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
-                            <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
-                            <template v-else>
-                            <div v-if="paidPlans.length > 0" class="plan-grid">
-                                <div
-                                    v-for="plan in paidPlans"
-                                    :key="plan.name"
-                                    class="plan-card"
-                                    role="button" tabindex="0"
-                                    @keydown.enter.prevent="openPlanDialog(plan)"
-                                    @keydown.space.prevent="openPlanDialog(plan)"
-                                    @click="openPlanDialog(plan)"
-                                >
-                                    <p class="plan-label">{{ getPlanLabel(plan) }}</p>
-                                    <span class="plan-quota-badge">{{ $t('planPresentation.validityQuota') }}</span>
-                                    <p class="plan-price">
-                                        ¥{{ formatPlanPrice(plan.price) }}
-                                    </p>
-                                    <p class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</p>
-                                    <p>
-                                        {{ $t('planPresentation.validity') }}:
-                                        {{ $t('planPresentation.days', { count: plan.duration_days }) }}
-                                    </p>
-                                    <p>
-                                        {{ $t('planPresentation.totalTraffic') }}:
-                                        {{ plan.total_data_gb }} GB
-                                    </p>
-                                    <span class="plan-select" aria-hidden="true">{{ $t('freePage.choosePlan') }} →</span>
-                                </div>
+                        <section id="free-plans" class="plans-section" aria-labelledby="free-plans-title">
+                            <div class="plans-heading">
+                                <h2 id="free-plans-title">{{ $t('user.free.planListTitle') }}</h2>
+                                <p>{{ $t('freePage.plansHint') }}</p>
                             </div>
-                            <p v-else class="empty-text">
-                                {{ $t('user.free.emptyPlans') }}
-                            </p>
-
-                            </template>
+                            <p v-if="plansLoading" class="plan-state" role="status">{{ $t('freePage.loading') }}</p>
+                            <div v-else-if="plansError" class="plan-state" role="alert">
+                                <p>{{ $t('freePage.plansError') }}</p>
+                                <el-button size="small" @click="getPlanList">{{ $t('freePage.retry') }}</el-button>
+                            </div>
+                            <ul v-else-if="paidPlans.length" class="plan-list">
+                                <li v-for="plan in paidPlans" :key="plan.name">
+                                    <button type="button" class="plan-option" @click="openPlanDialog(plan)">
+                                        <span class="plan-option-heading">
+                                            <span class="plan-label">{{ getPlanLabel(plan) }}</span>
+                                            <span class="plan-price"><span class="plan-currency">¥</span>{{ formatPlanPrice(plan.price) }}</span>
+                                        </span>
+                                        <span class="plan-facts">
+                                            <span>{{ $t('planPresentation.days', { count: plan.duration_days }) }}</span>
+                                            <span>{{ $t('planPresentation.totalTraffic') }} {{ plan.total_data_gb }} GB</span>
+                                        </span>
+                                        <span class="plan-option-footer">
+                                            <span class="plan-payment-note">{{ getPlanPaymentNote(plan) }}</span>
+                                            <span class="plan-select">{{ $t('freePage.choosePlan') }} <span aria-hidden="true">→</span></span>
+                                        </span>
+                                    </button>
+                                </li>
+                            </ul>
+                            <p v-else class="plan-state">{{ $t('user.free.emptyPlans') }}</p>
+                            <p class="plan-traffic-note">{{ $t('planPresentation.trafficRule') }}</p>
+                            <details class="plan-notice">
+                                <summary>{{ $t('planPresentation.noticeTitle') }}</summary>
+                                <plan-service-notice :support-url="supportBotLink" />
+                            </details>
                         </section>
                     </div>
                     <div v-if="!freeLoading && !freeError" class="access-primary">
@@ -1052,35 +1049,6 @@ export default {
     text-decoration: underline;
 }
 
-.plan-grid {
-    display: grid;
-}
-
-.plan-card {
-    cursor: pointer;
-    transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.plan-card:hover {
-    transform: translateY(-2px);
-}
-
-.plan-label {
-    margin: 0 0 6px;
-    font-weight: 600;
-}
-
-
-.plan-price {
-    margin: 0 0 8px;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--el-color-primary);
-}
-
 .plan-dialog-content {
     display: flex;
     flex-direction: column;
@@ -1278,13 +1246,6 @@ export default {
     animation: plan-spin 0.9s linear infinite;
 }
 
-@media (max-width: 768px) {
-
-    .plan-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 .plan-fade-enter-active,
 .plan-fade-leave-active {
     transition:
@@ -1330,10 +1291,9 @@ export default {
 .section-heading h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .section-caption { font-size: 12px; line-height: 1.7; color: var(--el-text-color-secondary); }
 .access-section, .plans-section { scroll-margin-top: 20px; margin-bottom: 28px; }
-.access-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.access-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 .access-sidebar { display: grid; gap: 20px; min-width: 0; }
-.access-sidebar .plans-section { min-width: 0; margin-bottom: 0; }
-.access-sidebar .plan-grid { grid-template-columns: minmax(0, 1fr); }
+
 .access-primary { min-width: 0; }
 .trial-card, .tutorial-card, .account-panel, .nodes-details, .load-state { padding: 22px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; }
 .trial-card { margin-bottom: 20px; }
@@ -1365,13 +1325,26 @@ export default {
 .link-actions .el-button + .el-button { margin-left: 0; }
 .link-block { background: var(--el-fill-color-extra-light); }
 .load-state, .empty-text { text-align: center; font-size: 13px; color: var(--el-text-color-secondary); }
-.plan-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-.plan-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 12px; font-size: 13px; color: var(--el-text-color-regular); }
-.plan-card p { margin: 8px 0; line-height: 1.7; }
-.plan-card .plan-label { font-size: 15px; color: var(--el-text-color-primary); }
-.plan-card .plan-price { font-size: 28px; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
-.plan-card:hover { border-color: var(--el-color-primary-light-5); }
-.plan-select { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--el-border-color-lighter); color: var(--el-color-primary-dark-2); font-size: 12px; }
+.plans-section { min-width: 0; margin-bottom: 0; padding: 18px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; }
+.plans-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.plans-heading > p { margin: 6px 0 16px; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.7; }
+.plan-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plan-list > li { min-width: 0; }
+.plan-option { display: grid; gap: 7px; width: 100%; padding: 12px; border: 1px solid var(--el-border-color-light); border-radius: 10px; background: var(--el-bg-color); color: var(--el-text-color-primary); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.plan-option:hover, .plan-option:focus-visible { border-color: var(--el-color-primary-light-5); background: var(--el-color-primary-light-9); }
+.plan-option-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.plan-label { font-size: 13px; font-weight: 600; }
+.plan-price { color: var(--el-color-primary); font-size: 21px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.plan-currency { margin-right: 2px; font-size: 12px; font-weight: 400; }
+.plan-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--el-text-color-secondary); font-size: 11px; line-height: 1.6; }
+.plan-option-footer { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.plan-payment-note { color: var(--el-text-color-secondary); font-size: 10px; line-height: 1.6; }
+.plan-select { margin-left: auto; color: var(--el-color-primary-dark-2); font-size: 11px; line-height: 1.6; white-space: nowrap; }
+.plan-traffic-note { margin: 12px 0; color: var(--el-text-color-secondary); font-size: 11px; line-height: 1.7; }
+.plan-notice { padding-top: 12px; border-top: 1px solid var(--el-border-color-lighter); }
+.plan-notice > summary { color: var(--el-color-primary-dark-2); font-size: 12px; line-height: 1.8; cursor: pointer; }
+.plan-notice :deep(.plan-service-notice) { margin: 10px 0 0; padding: 12px; }
+.plan-state { margin: 0; padding: 12px 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.7; }
 .help-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 22px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; margin-bottom: 24px; }
 .help-banner h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
 .help-banner p { margin: 0; font-size: 12px; color: var(--el-text-color-secondary); line-height: 1.7; }
@@ -1395,28 +1368,6 @@ export default {
     .link-row { flex-wrap: wrap; }
     .link-text { flex-basis: 100%; white-space: normal; }
     .link-actions { margin-left: 0; }
-    .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .plan-card { padding: 14px; }
     :deep(.el-input__inner) { font-size: 16px; }
-}
-@media (max-width: 380px) { .plan-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } .plan-card:hover { transform: none; } }
-
-.plan-card .plan-quota-badge {
-    align-self: flex-start;
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 5px;
-    background: var(--el-fill-color-light);
-    color: var(--el-text-color-secondary);
-    font-size: 11px;
-    line-height: 1.5;
-}
-.plan-card .plan-payment-note {
-    margin: 6px 0 16px;
-    font-size: 11px;
-    color: var(--el-text-color-secondary);
-    line-height: 1.6;
-    word-break: normal;
 }
 </style>
