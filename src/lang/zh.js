@@ -66,6 +66,7 @@ export default {
         planScopeHint: '仅提供节点连接，不含第三方 AI 会员或额度。',
     },
     setupGuide: {
+        imageHint: '操作示意图（非客户端截图），点击放大；界面以实际版本为准。',
         "intro": "选好设备和客户端，按下面四步完成连接。教程会默认展开，可随时切换。",
         "chooseDevice": "选择设备",
         "chooseClient": "选择客户端",

@@ -66,6 +66,7 @@ export default {
         planScopeHint: 'Node connections only; third-party AI memberships and credits are not included.',
     },
     setupGuide: {
+        imageHint: 'Illustrated steps (not app screenshots). Click to enlarge; actual menus may vary.',
         "intro": "Choose your device and client, then follow these four steps. A guide is already open and you can switch at any time.",
         "chooseDevice": "Choose a device",
         "chooseClient": "Choose a client",

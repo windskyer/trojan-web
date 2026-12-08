@@ -30,6 +30,13 @@
                             <p v-if="!clientSubscription" class="guide-small">{{ $t('setupGuide.subscriptionMissing') }}</p>
                             <p v-if="copyState" class="guide-small" role="status">{{ $t(copyState === 'success' ? 'setupGuide.copySuccess' : 'setupGuide.copyFailed') }}</p>
                         </template>
+                        <figure v-if="step === 'import' || step === 'connect'" class="guide-figure">
+                            <el-image :src="`/static/tutorial/${client.id}-${step}.svg`"
+                                :preview-src-list="[`/static/tutorial/${client.id}-${step}.svg`]"
+                                :alt="`${client.name} — ${$t(`setupGuide.${step}Title`)}`"
+                                fit="contain" loading="lazy" preview-teleported :z-index="4000" />
+                            <figcaption>{{ $t('setupGuide.imageHint') }}</figcaption>
+                        </figure>
                     </div>
                 </li>
             </ol>
@@ -115,7 +122,10 @@ export default {
 .guide-steps { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
 .guide-steps li { display: flex; align-items: flex-start; gap: 10px; }
 .guide-step-number { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 8px; color: var(--el-color-primary-dark-2); background: var(--el-color-primary-light-9); font-size: 12px; font-weight: 600; }
-.guide-step-content { min-width: 0; }
+.guide-step-content { min-width: 0; width: 100%; }
+.guide-figure { margin: 12px 0 0; max-width: 640px; }
+.guide-figure .el-image { display: block; width: 100%; border: 1px solid var(--el-border-color-light); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+.guide-figure figcaption { margin-top: 5px; font-size: 11px; color: var(--el-text-color-secondary); line-height: 1.6; }
 .guide-step-content h4 { margin: 1px 0 5px; font-size: 13px; font-weight: 600; }
 .setup-guide .guide-step-content p, .setup-guide .guide-faq p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--el-text-color-regular); word-break: normal; overflow-wrap: anywhere; }
 .guide-download, .guide-support, .guide-reference a { color: var(--el-color-primary-dark-2); text-decoration: underline; text-underline-offset: 3px; font-size: 12px; }
