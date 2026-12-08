@@ -348,6 +348,9 @@ export default {
         viewDetails: 'View Details'
     },
     analytics: {
+        localScope: 'Scope: visits cached in this browser, not site-wide totals. The seven-day trend always ends today.',
+        refresh: 'Refresh',
+        direct: 'Direct',
         selectDate: 'Select Date',
         sendReport: 'Send Daily Report to TG',
         reportSent: 'Daily report sent to Telegram',

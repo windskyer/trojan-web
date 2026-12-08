@@ -6,15 +6,21 @@
         </header>
         <div class="page-width free-content">
             <section class="free-hero">
-                <div class="hero-copy"><span class="hero-eyebrow">EXPLORE WITH PP</span><h1>{{ $t('freePage.headline') }}<br /><span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
-                <div class="hero-visual" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-logo"><brand-logo alt="" /></div><div class="hero-badge"><svg-icon icon-class="free" /><div><strong>{{ $t('freePage.trialBadge') }}</strong><span>{{ $t('freePage.trialBadgeHint') }}</span></div></div></div>
+                <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
+
             </section>
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
             <section id="free-access" class="access-section">
-                <div class="section-heading"><div><span class="section-kicker">QUICK START</span><h2>{{ $t('freePage.accessTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.accessHint') }}</span></div>
+                <div class="section-heading"><div><h2>{{ $t('freePage.accessTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.accessHint') }}</span></div>
                 <div v-if="freeLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
                 <div v-else-if="freeError" class="load-state error-state" role="alert"><p>{{ $t('user.free.fetchFail') }}</p><el-button @click="getFreeUserInfo">{{ $t('freePage.retry') }}</el-button></div>
                 <div v-else class="access-grid">
+                    <aside class="account-panel">
+                        <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
+                        <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
+                        <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
+                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
+                    </aside>
                     <div class="access-primary">
                 <div class="trial-card">
                     <p class="subtitle">{{ $t('user.free.trialTitle') }}</p>
@@ -137,12 +143,7 @@
                 </div>
 
                     </div>
-                    <aside class="account-panel">
-                        <div class="account-heading"><svg-icon icon-class="user" /><h3>{{ $t('user.free.accountInfo') }}</h3></div>
-                        <dl class="account-metrics"><div><dt>{{ $t('user.free.traffic') }}</dt><dd>{{ account.used }} <span>/ {{ account.quota }}</span></dd></div><div><dt>{{ $t('user.free.expiryDate') }}</dt><dd>{{ account.expiryDate || '—' }}</dd></div><div><dt>{{ $t('user.free.password') }}</dt><dd><button class="password-copy" type="button" :disabled="!account.password" @click="copyText(account.password)">{{ account.password || '—' }} <span v-if="account.password">{{ $t('freePage.copy') }}</span></button></dd></div></dl>
-                        <div class="account-note"><svg-icon icon-class="documentation" /><p>{{ $t('freePage.accountHint') }}</p></div>
-                        <router-link class="account-register" to="/register">{{ $t('freePage.createAccount') }} <svg-icon icon-class="arrow-up-right" /></router-link>
-                    </aside>
+
                 </div>
                 <details v-if="!freeLoading && !freeError" class="nodes-details"><summary>{{ $t('user.free.nodeLinks') }} <span>{{ links.length }}</span></summary>
                 <div class="links">
@@ -197,7 +198,7 @@
 
                 </details>
             </section>
-            <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><span class="section-kicker">FIND YOUR PLAN</span><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
+            <section id="free-plans" class="plans-section"><div class="section-heading plans-heading"><div><h2>{{ $t('user.free.planListTitle') }}</h2></div><span class="section-caption">{{ $t('freePage.plansHint') }}</span></div>
                 <plan-service-notice :support-url="supportBotLink" />
                 <div v-if="plansLoading" class="load-state" role="status">{{ $t('freePage.loading') }}</div>
                 <div v-else-if="plansError" class="load-state error-state"><p>{{ $t('freePage.plansError') }}</p><el-button @click="getPlanList">{{ $t('freePage.retry') }}</el-button></div>
@@ -904,14 +905,7 @@ export default {
     min-height: 100%;
     width: 100%;
     background-color: #f7f8fc;
-    color: #302c46;
-    --el-color-primary: #6d4ce8;
-    --el-color-primary-light-3: #947aef;
-    --el-color-primary-light-5: #b6a3f4;
-    --el-color-primary-light-7: #d6caf9;
-    --el-color-primary-light-8: #e3dbfb;
-    --el-color-primary-light-9: #f1edfd;
-    --el-color-primary-dark-2: #583ac7;
+    color: var(--el-text-color-primary);
     overflow-x: hidden;
 }
 
@@ -1307,122 +1301,94 @@ export default {
         transform: rotate(360deg);
     }
 }
-.page-width { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
-.free-header { padding: 26px 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.free-brand { display: flex; gap: 10px; align-items: center; font-size: 23px; font-weight: 750; letter-spacing: -.5px; }
-.free-header nav { display: flex; align-items: center; gap: 25px; font-size: 13px; color: #6b637e; }
-.language-button { font: inherit; font-size: 12px; background: transparent; color: #7d748e; border: 0; cursor: pointer; padding: 8px 0; }
-.free-header .nav-register { background: #6d4ce8; padding: 11px 18px; border-radius: 9px; color: white; }
-.free-hero { margin: 16px 0 30px; display: grid; grid-template-columns: 1.3fr 1fr; padding: 52px 54px; border: 1px solid #e8e0f8; border-radius: 26px; background: radial-gradient(ellipse at 80% 50%, #ddcffb99, transparent 70%), #f0ecfb; overflow: hidden; }
-.hero-eyebrow, .section-kicker { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #9988ba; }
-.hero-copy h1 { margin: 22px 0 18px; font-size: clamp(30px, 3.4vw, 45px); line-height: 1.45; letter-spacing: -1.5px; }
-.hero-copy h1 span { color: #6d4ce8; }
-.hero-copy > p { font-size: 14px; color: #81758f; line-height: 1.9; max-width: 410px; margin: 0; }
-.hero-actions { display: flex; align-items: center; gap: 24px; margin: 28px 0 22px; font-size: 13px; }
-.primary-link { display: inline-flex; align-items: center; gap: 24px; padding: 15px 20px; background: #6d4ce8; border-radius: 10px; color: white; box-shadow: 0 8px 20px #6d4ce820; }
-.primary-link:hover { background: #5e3cd6; }
-.secondary-link { color: #7c6b99; }
-.hero-tags { display: flex; flex-wrap: wrap; gap: 10px 20px; color: #a091b2; font-size: 11px; }
-.hero-visual { position: relative; display: grid; place-items: center; min-height: 270px; }
-.hero-logo { width: 142px; height: 142px; transform: rotate(-12deg); z-index: 1; }
-.hero-logo > img { display: block; width: 100%; height: 100%; }
-.hero-orbit { position: absolute; width: 290px; height: 290px; border-radius: 50%; border: 1px solid #c8b6e75c; box-shadow: 0 0 0 35px #ffffff18, 0 0 0 70px #ffffff12; }
-.hero-badge { position: absolute; bottom: 12px; right: 8px; padding: 15px 20px; border-radius: 15px; background: #ffffffed; box-shadow: 0 8px 20px #60418c0b; z-index: 2; display: flex; gap: 14px; align-items: center; }
-.hero-badge > .svg-icon { font-size: 25px; color: #8b66e6; }
-.hero-badge div { display: flex; flex-direction: column; gap: 5px; }
-.hero-badge strong { font-size: 17px; color: #5c447b; }
-.hero-badge span { font-size: 11px; color: #a294b1; }
-.quick-steps { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; margin: 32px 0 52px; gap: 24px; }
-.quick-steps li { display: flex; gap: 15px; padding: 0 14px; }
-.quick-steps li > span { color: #b6a6d1; font-size: 22px; font-weight: 650; line-height: 1.2; }
-.quick-steps strong { font-size: 13px; font-weight: 600; color: #655875; }
-.quick-steps p { font-size: 11px; line-height: 1.8; color: #a094ad; margin: 7px 0 0; }
-.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.section-heading h2 { font-size: 24px; letter-spacing: -.5px; margin: 10px 0 0; }
-.section-caption { font-size: 12px; color: #a397b0; line-height: 1.7; }
-.access-section, .plans-section { scroll-margin-top: 24px; margin-bottom: 48px; }
-.access-grid { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 22px; align-items: start; }
+/* Use the same theme tokens and card rhythm as the account workspace. */
+.page-width { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+.free-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--el-border-color-light); }
+.free-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; }
+.free-header nav { display: flex; align-items: center; gap: 20px; font-size: 13px; }
+.language-button { padding: 8px 0; border: 0; background: transparent; color: var(--el-text-color-secondary); font: inherit; cursor: pointer; }
+.nav-register, .primary-link { display: inline-flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 9px; background: var(--el-color-primary); color: white; }
+.free-content { padding-top: 24px; }
+.free-hero { padding: 24px; border: 1px solid var(--el-border-color-light); border-radius: 17px; background: var(--el-bg-color); }
+.hero-copy h1 { margin: 0 0 10px; font-size: 24px; font-weight: 600; line-height: 1.5; }
+.hero-copy h1 span { color: var(--el-color-primary); }
+.hero-copy > p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--el-text-color-secondary); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin: 18px 0 12px; font-size: 13px; }
+.secondary-link { color: var(--el-color-primary-dark-2); }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 16px; color: var(--el-text-color-secondary); font-size: 12px; }
+.quick-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; padding: 0; margin: 20px 0 28px; }
+.quick-steps li { display: flex; gap: 12px; padding: 16px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 12px; }
+.quick-steps li > span { color: var(--el-color-primary); font-weight: 600; }
+.quick-steps strong { font-size: 13px; font-weight: 600; }
+.quick-steps p { margin: 6px 0 0; font-size: 12px; line-height: 1.7; color: var(--el-text-color-secondary); }
+.section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 16px; }
+.section-heading h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.section-caption { font-size: 12px; line-height: 1.7; color: var(--el-text-color-secondary); }
+.access-section, .plans-section { scroll-margin-top: 20px; margin-bottom: 28px; }
+.access-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
 .access-primary { min-width: 0; }
-.trial-card { padding: 25px; border-radius: 17px; background: #fff; border: 1px solid #e7dff5; margin-bottom: 20px; }
-.trial-card .subtitle { font-size: 17px; color: #594370; }
-.trial-description, .trial-note { line-height: 1.9; color: #95859f; }
-.trial-row { margin: 18px 0; padding: 12px; border: 1px solid #ede7f5; background: #faf8fd; border-radius: 10px; flex-wrap: wrap; }
-.trial-row .link-text { width: 100%; }
+.trial-card, .tutorial-card, .account-panel, .nodes-details, .load-state { padding: 22px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; }
+.trial-card { margin-bottom: 20px; }
+.subtitle { font-size: 16px; font-weight: 600; }
+.trial-row { margin: 14px 0; padding: 12px; border-radius: 9px; background: var(--el-fill-color-lighter); flex-wrap: wrap; }
+.trial-row .link-text { flex-basis: 100%; }
 .trial-row .link-actions { margin-left: 0; }
-.tutorial-card { padding: 25px; border-radius: 17px; background: white; border-color: #eae5f2; }
-.tutorial-card > .subtitle { font-size: 17px; margin-bottom: 20px; }
-.account-panel { border-radius: 17px; border: 1px solid #eae5f2; background: white; padding: 24px; }
-.account-heading { display: flex; align-items: center; gap: 10px; color: #6d4ce8; }
-.account-heading h3 { color: #655176; font-size: 15px; margin: 0; }
-.account-metrics { margin: 24px 0; }
-.account-metrics > div { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #f0ebf5; }
-.account-metrics dt { font-size: 11px; color: #a191ae; margin-bottom: 9px; }
-.account-metrics dd { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.account-metrics dd > span { color: #b0a3bb; font-weight: 400; }
-.password-copy { background: transparent; border: 0; font: inherit; color: #76648f; cursor: pointer; padding: 0; text-align: left; word-break: break-all; }
-.password-copy span { display: inline-block; color: #a899bb; font-size: 10px; margin-left: 8px; }
-.account-note { display: flex; gap: 10px; color: #a295af; }
-.account-note .svg-icon { flex-shrink: 0; margin-top: 3px; }
-.account-note p { font-size: 11px; line-height: 1.9; margin: 0; }
-.account-register { display: block; margin-top: 24px; padding: 12px; border: 1px solid #e8dff5; border-radius: 9px; color: #806299; text-align: center; font-size: 12px; }
-.nodes-details { margin-top: 20px; padding: 20px 24px; border: 1px solid #eae5f2; background: white; border-radius: 15px; }
-.nodes-details summary { cursor: pointer; color: #83708f; font-size: 13px; }
-.nodes-details summary span { font-size: 11px; background: #f1ecf9; color: #a08bb7; padding: 3px 8px; border-radius: 5px; margin-left: 8px; }
-.nodes-details .links { margin-top: 22px; }
-.link-text { display: block; background: none; padding: 0; border: 0; font: inherit; font-size: 12px; text-align: left; line-height: 1.8; min-width: 0; flex: 1; overflow-wrap: anywhere; color: #82679f; }
-.link-actions { opacity: 1; pointer-events: auto; transform: none; flex-shrink: 0; gap: 6px; }
+.account-heading { display: flex; align-items: center; gap: 10px; color: var(--el-color-primary); }
+.account-heading h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--el-text-color-primary); }
+.account-metrics { margin: 20px 0; }
+.account-metrics > div { padding: 12px 0; border-bottom: 1px solid var(--el-border-color-lighter); }
+.account-metrics dt { font-size: 12px; color: var(--el-text-color-secondary); margin-bottom: 8px; }
+.account-metrics dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.account-metrics dd > span { font-weight: 400; color: var(--el-text-color-secondary); }
+.password-copy { padding: 0; border: 0; background: transparent; font: inherit; color: var(--el-color-primary-dark-2); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.password-copy span { font-size: 11px; margin-left: 6px; }
+.account-note { display: flex; gap: 8px; color: var(--el-text-color-secondary); }
+.account-note p { margin: 0; font-size: 12px; line-height: 1.7; }
+.account-register { display: block; padding: 10px; margin-top: 18px; border: 1px solid var(--el-border-color); border-radius: 9px; text-align: center; font-size: 12px; color: var(--el-color-primary-dark-2); }
+.nodes-details { margin-top: 20px; }
+.nodes-details summary { cursor: pointer; font-size: 13px; }
+.nodes-details summary span { margin-left: 8px; color: var(--el-color-primary); }
+.nodes-details .links { margin-top: 16px; }
+.link-text { min-width: 0; flex: 1; display: block; background: transparent; border: 0; padding: 0; font: inherit; font-size: 12px; line-height: 1.8; text-align: left; overflow-wrap: anywhere; color: var(--el-color-primary-dark-2); }
+.link-actions { opacity: 1; transform: none; pointer-events: auto; flex-shrink: 0; gap: 6px; }
 .link-actions .el-button + .el-button { margin-left: 0; }
-.link-actions .el-button { height: 30px; border-radius: 7px; }
-.link-block { border-color: #ede7f4; background: #fbf9fe; }
-.empty-text { font-size: 13px; padding: 14px; color: #a798b3; }
-.load-state { background: white; padding: 45px 20px; text-align: center; border: 1px solid #eae5f2; border-radius: 17px; color: #a08dad; font-size: 13px; line-height: 1.8; }
-.error-state p { margin: 0 0 15px; }
-.plan-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-.plan-card { padding: 25px; background: white; border: 1px solid #eae5f2; border-radius: 17px; color: #9988a6; font-size: 12px; }
-.plan-card p { line-height: 1.8; margin: 8px 0; word-break: normal; overflow-wrap: anywhere; }
-.plan-card .plan-label { color: #5e476e; font-size: 16px; font-weight: 650; margin-bottom: 12px; }
-.plan-card .plan-price { font-size: 29px; color: #6d4ce8; margin: 20px 0; }
-.plan-card:hover { box-shadow: 0 10px 25px #7751970d; border-color: #b69bde; }
-.help-banner { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 30px 34px; background: #efebf8; border-radius: 18px; margin: 16px 0 32px; }
-.help-banner h2 { font-size: 19px; margin: 0 0 10px; color: #685077; }
-.help-banner p { font-size: 12px; color: #9c89aa; line-height: 1.8; margin: 0; }
-.help-banner a { display: flex; align-items: center; gap: 9px; white-space: nowrap; font-size: 12px; color: #816394; padding: 12px 16px; border-radius: 9px; background: white; }
-.free-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 0 24px; color: #a99ab3; font-size: 11px; }
-.free-footer button { background: transparent; border: 0; font: inherit; color: #9985a8; cursor: pointer; padding: 8px 0; }
-.free-page :is(button, a, summary, [role='button']):focus-visible { outline: 3px solid #b8a0ef; outline-offset: 4px; }
-@media (max-width: 900px) { .free-hero { padding: 35px; } .hero-logo { width: 110px; height: 110px; } .hero-orbit { width: 210px; height: 210px; } .hero-badge { right: -15px; bottom: 5px; } .access-grid { grid-template-columns: minmax(0, 1fr) 245px; } .account-panel { padding: 20px; } }
-@media (max-width: 700px) {
+.link-block { background: var(--el-fill-color-extra-light); }
+.load-state, .empty-text { text-align: center; font-size: 13px; color: var(--el-text-color-secondary); }
+.plan-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.plan-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 12px; font-size: 13px; color: var(--el-text-color-regular); }
+.plan-card p { margin: 8px 0; line-height: 1.7; }
+.plan-card .plan-label { font-size: 15px; color: var(--el-text-color-primary); }
+.plan-card .plan-price { font-size: 28px; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
+.plan-card:hover { border-color: var(--el-color-primary-light-5); }
+.plan-select { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--el-border-color-lighter); color: var(--el-color-primary-dark-2); font-size: 12px; }
+.help-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 22px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 17px; margin-bottom: 24px; }
+.help-banner h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.help-banner p { margin: 0; font-size: 12px; color: var(--el-text-color-secondary); line-height: 1.7; }
+.help-banner a { color: var(--el-color-primary-dark-2); font-size: 13px; }
+.free-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 24px; font-size: 11px; color: var(--el-text-color-secondary); }
+.free-footer button { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.free-page :is(button, a, summary, [role='button']):focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
+@media (max-width: 768px) {
     .page-width { width: calc(100% - 32px); }
-    .free-header { padding: 20px 0; }
-    .free-header nav { gap: 14px; font-size: 12px; }
-    .free-header .nav-register { padding: 10px 12px; }
-    .free-hero { grid-template-columns: 1fr; padding: 30px 26px; margin-top: 8px; }
-    .hero-visual { display: none; }
-    .hero-copy h1 { font-size: 31px; }
-    .hero-copy > p { font-size: 13px; }
-    .hero-actions { gap: 20px; font-size: 12px; }
-    .hero-tags { font-size: 10px; }
-    .quick-steps { grid-template-columns: 1fr; gap: 22px; margin: 30px 0 40px; }
-    .quick-steps li { padding: 0 8px; }
-    .quick-steps p { margin: 4px 0 0; }
-    .section-heading { flex-direction: column; align-items: start; gap: 12px; }
-    .section-heading h2 { font-size: 22px; }
-    .access-grid { grid-template-columns: 1fr; }
-    .account-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+    .free-header nav { gap: 12px; }
+    .free-brand { font-size: 17px; }
+    .free-content { padding-top: 16px; }
+    .free-hero, .trial-card, .tutorial-card, .account-panel, .nodes-details { padding: 18px; }
+    .hero-copy h1 { font-size: 21px; }
+    .quick-steps { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
+    .quick-steps p { margin-top: 3px; }
+    .access-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .account-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
     .account-metrics > div:last-child { grid-column: 1 / -1; }
-    .trial-card, .tutorial-card { padding: 21px; }
-    .trial-card .subtitle { line-height: 1.7; }
     .link-row { flex-wrap: wrap; }
     .link-text { flex-basis: 100%; white-space: normal; }
-    .link-actions { margin-left: 0; margin-top: 8px; }
-    .help-banner { flex-direction: column; align-items: start; padding: 25px; }
-    .plan-grid { grid-template-columns: 1fr; }
-    .access-section, .plans-section { margin-bottom: 36px; }
+    .link-actions { margin-left: 0; }
+    .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plan-card { padding: 14px; }
     :deep(.el-input__inner) { font-size: 16px; }
 }
+@media (max-width: 380px) { .plan-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .plan-card { transition: none; } .plan-card:hover { transform: none; } }
-
-.plan-select { display: block; padding-top: 18px; margin-top: 18px; border-top: 1px solid #f0eaf6; font-size: 12px; color: #9775ba; }
 
 .plan-card .plan-quota-badge {
     align-self: flex-start;

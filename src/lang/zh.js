@@ -369,6 +369,9 @@ export default {
         viewDetails: '查看详情'
     },
     analytics: {
+        localScope: '数据范围：当前浏览器的本地访问记录，不代表全站访问量。近 7 天趋势固定展示截至今天的数据。',
+        refresh: '刷新',
+        direct: '直接访问',
         selectDate: '选择日期',
         sendReport: '发送日报到 TG',
         reportSent: '日报已发送到 Telegram',
