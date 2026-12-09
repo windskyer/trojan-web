@@ -1,6 +1,5 @@
 <template>
     <div class="analytics-page workspace-page" :aria-busy="loading">
-        <workspace-heading section="analytics" />
         <div class="analytics-toolbar">
             <div class="source-switch" :aria-label="$t('analytics.dataSource')"><button v-for="item in ['site', 'local']" :key="item" type="button" :aria-pressed="source === item" @click="selectSource(item)">{{ $t('analytics.' + item) }}</button></div>
             <div class="toolbar-actions">
@@ -66,7 +65,6 @@
 </template>
 
 <script>
-import WorkspaceHeading from '@/components/WorkspaceHeading'
 import { analyticsOverview, triggerDailyReport } from '@/api/analytics'
 import { userTotal } from '@/api/user'
 import { planList } from '@/api/plan'
@@ -76,7 +74,6 @@ import { getPlanDisplayName, formatPlanAmount, formatPlanTraffic } from '@/utils
 
 export default {
     name: 'AnalyticsIndex',
-    components: { WorkspaceHeading },
     data() {
         return { source: 'site', actualSource: 'site', selectedDates: presetRange('week'), rangePreset: 'week', overview: null, business: null, loading: false, sending: false, loadError: false, missingBackend: false, updatedAt: null, requestId: 0, disposed: false, controller: null }
     },

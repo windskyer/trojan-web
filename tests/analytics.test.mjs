@@ -12,7 +12,7 @@ const componentSource = readFileSync(new URL('../src/views/analytics/index.vue',
 function createPage(overrides = {}) {
     const errors = []
     const context = vm.createContext({
-        ...helpers, WorkspaceHeading: {}, AbortController,
+        ...helpers, AbortController,
         userTotal: async () => ({ message: 'success', data: { total: 3, upload: 10, download: 20 } }),
         planList: async () => ({ message: 'success', data: [] }),
         readableBytes: value => `${value} B`,
