@@ -202,23 +202,10 @@ export default {
         isAdmin() {
             return this.userStore.isAdmin
         },
-        dialogWidth() {
-            return this.settingsStore.dialogWidth
-        },
         sidebar() {
             return this.appStore.sidebar
         },
 
-        clashDialogWidth: () => {
-            const clientWidth = document.body.clientWidth
-            let clashWidth = '42%'
-            if (clientWidth < 600) {
-                clashWidth = '95%'
-            } else if (clientWidth >= 600 && clientWidth < 1000) {
-                clashWidth = '80%'
-            }
-            return clashWidth
-        },
         uploadUrl: () => {
             return `${process.env.NODE_ENV === 'production' ? `${location.origin}` : 'api'}/trojan/import`
         }
@@ -326,12 +313,9 @@ export default {
             this.rulesVisible = false
         },
         async openVersion() {
-            console.log('openVersion 被调用')
             try {
                 await this.systemVersion()
-                console.log('systemVersion 完成，版本数据：', this.versionList)
                 this.versionVisible = true
-                console.log('versionVisible 设为 true')
             } catch (error) {
                 console.error('openVersion 出错：', error)
             }

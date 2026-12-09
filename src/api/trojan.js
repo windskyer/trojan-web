@@ -24,8 +24,8 @@ export function setLoglevel(data) {
     return request.post('/trojan/loglevel', data)
 }
 
-export function setDomain(data) {
-    return request.post('/trojan/domain', data)
+export function setDomain(data, config = {}) {
+    return request.post('/trojan/domain', data, config)
 }
 
 export function trojanSwitch(data) {

@@ -46,7 +46,6 @@ src/
 │   ├── common.js         # 通用工具（readableBytes、isExternal 等）
 │   ├── visitStats.js     # 前端访问统计（localStorage，含设备/浏览器/小时分布）
 │   ├── dailyReport.js    # 每日统计报告调度（调用后端触发 TG 推送）
-│   └── telegram.js       # 占位文件（TG 发送已移至后端）
 └── views/
     ├── analytics/    # 访问统计分析页（管理员）
     ├── dashboard/    # 仪表盘（管理员）
@@ -56,7 +55,6 @@ src/
     │   ├── info.vue      # 个人信息（普通用户）
     │   ├── free.vue      # 免费页面（独立域名落地页）
     │   ├── pay.vue       # 支付页面
-    │   └── payException.vue
     ├── login/        # 登录/注册/邮箱验证/密码重置
     ├── layout/       # 整体布局框架（Navbar、Sidebar、AppMain）
     └── errorPage/    # 404 等错误页
@@ -101,7 +99,7 @@ VITE_FREE_DOMAINS=a.example.com,b.example.com  # 多个免费落地页域名，�
 使用 Pinia（`src/store/`），token 持久化到 `localStorage`。
 
 - `useUserStore()` — 核心用户状态，包含 `token`、`isAdmin`、`login()`、`logout()`
-- `login()` 返回 code 200 表示成功，code 201 表示强制登出并刷新页面
+- `login()` 返回 code 200 表示成功；其他业务响应清除会话，由路由守卫跳转登录页
 - `useAppStore()` — sidebar 开关、language、device 类型
 - `useSettingsStore()` — loglevel、noerror、nprogress、dialogWidth 等 UI 设置
 
@@ -163,6 +161,6 @@ POST /analytics/daily-report
 ## 构建说明
 
 - 生产构建会自动开启 Terser 压缩并移除 `console` / `debugger`
-- 打包产物按 `node_modules` 包名自动分 chunk
-- 构建完成后会自动打开 bundle 体积分析（`rollup-plugin-visualizer`）
+- 页面使用懒加载，Rollup 根据模块依赖拆分共享代码
+- `npm run build:analyze` 才会生成并打开体积分析报告，普通构建不运行分析插件
 - 产物输出到 `dist/`，静态资源位于 `dist/static/`

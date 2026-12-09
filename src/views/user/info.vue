@@ -249,9 +249,6 @@ export default {
             const percentage = (used / total) * 100
             return Number.isFinite(percentage) ? Math.max(percentage, 0) : 0
         },
-        remainGB() {
-            return Math.max(this.user.totalGB - this.user.usedGB, 0)
-        },
         remainBytes() {
             return Math.max(this.user.totalBytes - this.user.usedBytes, 0)
         },

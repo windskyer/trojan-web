@@ -108,7 +108,6 @@ trojan-web/
 │   │   ├── common.js           # readableBytes / sleep / isExternal / isValidIP
 │   │   ├── visitStats.js       # 前端访问采集（localStorage 存储，30天自动清理）
 │   │   ├── dailyReport.js      # 每日 TG 日报调度（防重、调后端接口）
-│   │   └── telegram.js         # 占位文件（TG 发送已移至后端处理）
 │   │
 │   ├── views/
 │   │   ├── analytics/          # 访问统计分析页（管理员）
@@ -119,7 +118,6 @@ trojan-web/
 │   │   │   ├── info.vue        # 个人信息（普通用户）
 │   │   │   ├── free.vue        # 免费落地页（公开）
 │   │   │   ├── pay.vue         # 套餐支付（公开）
-│   │   │   └── payException.vue
 │   │   ├── login/
 │   │   │   ├── login.vue       # 登录
 │   │   │   ├── register.vue    # 注册

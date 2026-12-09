@@ -1,9 +1,6 @@
 import request from '@/utils/request'
 
-/** 验证用户 token 是否有效
- * @param {string} token 用户 token
- * @returns {Promise} 验证结果的 Promise 对象
- */
+/** 发送邮箱验证码 */
 export function sendCode(data) {
   return request.post(`/trojan/user/send-code`, data)
 }

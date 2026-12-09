@@ -17,7 +17,6 @@ import '@/styles/index.scss';
 
 // SVG Icons
 import SvgIcon from '@/components/SvgIcon';
-import '@/icons'; // svg-sprite 资源
 import 'virtual:svg-icons-register';
 
 // ==================
@@ -56,8 +55,6 @@ router.beforeEach(async (to, from, next) => {
     to.path !== '/login' &&
     to.path !== '/free' &&
     !isPayRoute &&
-    to.path !== '/verify-success' &&
-    to.path !== '/verify-fail' &&
     to.path !== '/404'
   ) {
     return next('/free')

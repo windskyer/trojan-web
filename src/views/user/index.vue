@@ -815,11 +815,6 @@ export default {
                 ? this.$t('user.unlimit')
                 : readableBytes(row.Quota)
         },
-        expiryFormatter(row) {
-            return row.ExpiryDate === ''
-                ? this.$t('user.unlimit')
-                : row.ExpiryDate
-        },
         uploadFormatter(row) {
             return readableBytes(row.Upload)
         },
@@ -1098,13 +1093,10 @@ export default {
                         this.domain = hostname
                         const formData = new FormData()
                         formData.set('domain', this.domain)
-                        this.settingsStore.setNprogress(false)
-                        this.settingsStore.setNoError(true)
                         try {
-                            await setDomain(formData)
+                            await setDomain(formData, { silent: true })
                         } catch (e) {
-                            this.$settingsStore.setNprogress(false)
-                            this.settingsStore.setNoError(false)
+                            // Automatic domain detection must not block the user list.
                         }
                     }
                 }

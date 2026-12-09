@@ -56,9 +56,10 @@ export default {
     },
     mounted() {
         this.setDialogWidth()
-        window.onresize = () => {
-            this.setDialogWidth()
-        }
+        window.addEventListener('resize', this.setDialogWidth)
+    },
+    beforeUnmount() {
+        window.removeEventListener('resize', this.setDialogWidth)
     },
     methods: {
         handleClickOutside() {
@@ -66,14 +67,15 @@ export default {
         },
         setDialogWidth() {
             const clientWidth = document.body.clientWidth
+            let dialogWidth
             if (clientWidth < 600) {
-                this.dialogWidth = '80%'
+                dialogWidth = '80%'
             } else if (clientWidth >= 600 && clientWidth < 1000) {
-                this.dialogWidth = '50%'
+                dialogWidth = '50%'
             } else {
-                this.dialogWidth = '25%'
+                dialogWidth = '25%'
             }
-            this.settingsStore.setDialogWidth(this.dialogWidth)
+            this.settingsStore.setDialogWidth(dialogWidth)
         },
     },
 }
