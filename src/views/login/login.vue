@@ -250,22 +250,6 @@ export default {
 <style lang="scss" scoped>
 @use '@/styles/auth.scss';
 
-// Keep the card and footer in view on shorter desktop windows.
-@media (min-width: 681px) and (max-height: 900px) {
-    .login-layout { flex: 0 0 auto; min-height: 0; margin: 20px auto; }
-    .brand-panel { padding: 30px 36px 24px; }
-    .brand-panel h1 { margin: 16px 0 12px; }
-    .brand-art { height: 200px; min-height: 200px; }
-    .form-panel { padding: 30px 42px; }
-    .form-heading { margin-bottom: 22px; }
-    .form-heading h2 { margin: 8px 0; }
-    .login-form :deep(.el-form-item) { margin-bottom: 16px; }
-    .form-options { margin-bottom: 18px; }
-    .register-prompt { margin: 16px 0; }
-    .form-divider { margin-bottom: 16px; }
-    .login-footer { margin-top: auto; }
-}
-
 </style>
 
 <style lang="scss">
