@@ -257,7 +257,7 @@
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
             <div v-if="selectedPlan" class="plan-dialog-content">
-                <plan-purchase-summary :plan="selectedPlan" :support-url="supportBotLink" />
+                <plan-purchase-summary v-if="!['success', 'paid'].includes(orderPollingState)" :plan="selectedPlan" :support-url="supportBotLink" :compact="planOrderCreated" />
                 <template v-if="!planOrderCreated">
                     <div class="plan-input-row">
                         <el-input
@@ -353,13 +353,14 @@
                             <strong>{{ planEmail }}</strong>
                         </p>
                         <div class="plan-success-meta">
-                            <p>{{ $t('user.free.paymentNote') }}</p>
-                            <span
+                            <p>{{ $t('user.free.completedOrderLabel') }}</p>
+                            <button
+                                type="button"
                                 class="copy-value"
                                 @click="copyText(orderName)"
-                                >{{ orderName }}</span
+                                >{{ orderName }}</button
                             >
-                            <p>{{ $t('user.free.clickToCopyNote') }}</p>
+                            <p>{{ $t('user.free.completedOrderHint') }}</p>
                         </div>
                         <div class="plan-success-steps">
                             <p class="plan-success-steps-title">

@@ -564,6 +564,8 @@ export default {
             fetchOrderFail: 'Failed to fetch order details',
             orderTitle: 'Order Details',
             planTitle: 'Plan Details',
+            completedOrderLabel: 'Order number',
+            completedOrderHint: 'Click to copy. Share this number when contacting support.',
             orderName: 'Order Name',
             orderStatus: 'Status',
             orderPaidAt: 'Paid At',

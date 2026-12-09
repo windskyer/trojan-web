@@ -581,6 +581,8 @@ export default {
             fetchOrderFail: '获取订单详情失败',
             orderTitle: '订单详情',
             planTitle: '套餐详情',
+            completedOrderLabel: '订单号',
+            completedOrderHint: '点击订单号复制，联系客服时可提供此号码。',
             orderName: '订单名称',
             orderStatus: '订单状态',
             orderPaidAt: '支付时间',

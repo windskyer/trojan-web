@@ -101,5 +101,19 @@
 }
 .plan-dialog .copy-value,
 .plan-dialog .plan-success-desc { overflow-wrap: anywhere; }
+.plan-dialog .qr-display--payment { padding: 12px; margin-bottom: 12px; }
+.plan-dialog .qr-display--payment .qr-display__label { margin-bottom: 10px; }
+.plan-dialog .qr-display--payment .qr-display__paper { padding: 8px; }
+.plan-dialog .qr-display--payment .qr-display__hint { margin-top: 10px; }
+.workspace-dialog.plan-dialog .plan-success { gap: 12px; font-weight: 400; }
+.workspace-dialog.plan-dialog .plan-success-icon { width: 48px; height: 48px; line-height: 48px; font-size: 26px; margin-top: 0; }
+.workspace-dialog.plan-dialog .plan-success-desc { font-size: 13px; line-height: 1.6; }
+.workspace-dialog.plan-dialog .plan-success-desc strong { display: block; font-weight: 600; }
+.workspace-dialog.plan-dialog .plan-success-meta { padding: 12px; font-size: 12px; }
+.workspace-dialog.plan-dialog .plan-success-meta .copy-value { border: 0; padding: 4px 0; background: transparent; font: inherit; font-weight: 600; }
+.workspace-dialog.plan-dialog .plan-success-fresh { margin-top: 8px; }
+.workspace-dialog.plan-dialog .plan-success-steps { padding: 12px; }
+.workspace-dialog.plan-dialog .plan-success-steps-list { list-style: decimal; font-size: 12px; font-weight: 400; line-height: 1.7; }
+.workspace-dialog.plan-dialog .plan-success-actions .el-button { width: 100%; }
 
 #app .dashboard-theme .workspace-page .table-mobile .el-table__cell { padding: 10px 0; }
