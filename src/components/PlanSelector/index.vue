@@ -40,6 +40,7 @@
         </section>
         <el-dialog
             class="workspace-dialog plan-dialog"
+            align-center
             append-to-body
             :title="selectedPlan ? getPlanLabel(selectedPlan) : ''"
             v-model="planDialogVisible"

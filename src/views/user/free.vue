@@ -248,6 +248,7 @@
 
         <el-dialog
             class="workspace-dialog plan-dialog"
+            align-center
             :title="selectedPlan ? getPlanLabel(selectedPlan) : ''"
             v-model="planDialogVisible"
             :width="planDialogWidth"

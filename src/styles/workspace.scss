@@ -68,4 +68,37 @@
 }
 
 .workspace-dialog .el-input-number { max-width: 100%; }
+
+// Checkout can grow after sending a code or creating an order.
+.workspace-dialog.plan-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin-block: 16px;
+  overflow: hidden;
+}
+.plan-dialog .el-dialog__header { flex-shrink: 0; }
+.plan-dialog .el-dialog__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 22px 4px 4px;
+  margin-inline: -4px;
+}
+.plan-dialog .plan-input-row .el-input { min-width: 0; }
+.workspace-dialog.plan-dialog .plan-code-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 44px));
+  justify-content: space-between;
+  gap: 6px;
+}
+.workspace-dialog.plan-dialog .plan-code-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.plan-dialog .copy-value,
+.plan-dialog .plan-success-desc { overflow-wrap: anywhere; }
+
 #app .dashboard-theme .workspace-page .table-mobile .el-table__cell { padding: 10px 0; }
