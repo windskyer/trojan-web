@@ -252,8 +252,6 @@ export default {
 
 // Keep the card and footer in view on shorter desktop windows.
 @media (min-width: 681px) and (max-height: 900px) {
-    .login-page { padding-top: 20px; padding-bottom: 16px; }
-    .login-header, .login-footer { flex-shrink: 0; }
     .login-layout { flex: 0 0 auto; min-height: 0; margin: 20px auto; }
     .brand-panel { padding: 30px 36px 24px; }
     .brand-panel h1 { margin: 16px 0 12px; }
