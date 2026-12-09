@@ -73,9 +73,10 @@
 .workspace-dialog.plan-dialog {
   display: flex;
   flex-direction: column;
+  align-self: center;
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
-  margin-block: 16px;
+  margin: auto;
   overflow: hidden;
 }
 .plan-dialog .el-dialog__header { flex-shrink: 0; }
