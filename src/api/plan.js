@@ -1,8 +1,9 @@
 
 import request from '@/utils/request'
 
-export function planList() {
+export function planList(config = {}) {
    return request({
+      ...config,
       url: '/trojan/user/planlist',
       method: 'get',
    })

@@ -1,8 +1,9 @@
 import request from '@/utils/request'
 
-export function userTotal() {
+export function userTotal(config = {}) {
    return request.get('/trojan/user/total', {
-      timeout: 30000
+      timeout: 30000,
+      ...config
    })
 }
 

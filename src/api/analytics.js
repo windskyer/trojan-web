@@ -7,3 +7,7 @@ export function recordVisit(data) {
 export function triggerDailyReport(date, config = {}) {
   return request.post('/analytics/daily-report', { date }, config)
 }
+
+export function analyticsOverview(start, end, config = {}) {
+  return request.get('/analytics/overview', { ...config, params: { start, end }, silent: true })
+}

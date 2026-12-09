@@ -5,8 +5,12 @@ const VISITOR_UUID_KEY = 'visitor_uuid'
 const RETURNING_KEY = 'returning_visitor'
 const MAX_DAYS = 30
 
+function localDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
 function getTodayKey() {
-  return STATS_PREFIX + new Date().toISOString().slice(0, 10)
+  return STATS_PREFIX + localDate(new Date())
 }
 
 function getOrCreateUUID() {
@@ -60,9 +64,20 @@ function emptyStats() {
 
 function parseStats(raw) {
   try {
-    return JSON.parse(raw) || emptyStats()
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...emptyStats(), recorded: false }
+    const stats = { ...emptyStats(), recorded: true }
+    for (const field of ['pageViews', 'hourly', 'devices', 'browsers', 'os', 'referrers']) {
+      const value = parsed[field]
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        stats[field] = Object.fromEntries(Object.entries(value).filter(([, count]) => Number.isFinite(Number(count)) && Number(count) >= 0).map(([key, count]) => [key, Number(count)]))
+      }
+    }
+    stats.visitors = [...new Set(Array.isArray(parsed.visitors) ? parsed.visitors.filter(value => typeof value === 'string' && value) : [])]
+    for (const field of ['newVisitors', 'returningVisitors']) stats[field] = Number.isFinite(Number(parsed[field])) && Number(parsed[field]) >= 0 ? Number(parsed[field]) : 0
+    return stats
   } catch {
-    return emptyStats()
+    return { ...emptyStats(), recorded: false }
   }
 }
 
@@ -75,6 +90,7 @@ export function getStatsForDate(dateStr) {
 }
 
 export function trackPageView(path) {
+  if (path.startsWith('/pay/')) path = '/pay/:email'
   const stats = getTodayStats()
   const uuid = getOrCreateUUID()
   const hour = new Date().getHours()
@@ -125,7 +141,7 @@ export function getWeekStats() {
   for (let i = 6; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = localDate(d)
     const stats = getStatsForDate(dateStr)
     const total = Object.values(stats.pageViews).reduce((a, b) => a + b, 0)
     result.push({
@@ -140,7 +156,7 @@ export function getWeekStats() {
 function cleanOldStats() {
   const cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - MAX_DAYS)
-  const cutoffKey = STATS_PREFIX + cutoff.toISOString().slice(0, 10)
+  const cutoffKey = STATS_PREFIX + localDate(cutoff)
   Object.keys(localStorage)
     .filter((k) => k.startsWith(STATS_PREFIX) && k < cutoffKey)
     .forEach((k) => localStorage.removeItem(k))
