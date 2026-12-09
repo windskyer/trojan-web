@@ -151,14 +151,14 @@
                             <strong>{{ user.email }}</strong>
                         </p>
                         <div class="plan-success-meta">
-                            <p>{{ $t('user.free.completedOrderLabel') }}</p>
+                            <p>{{ $t('user.pay.completedOrderLabel') }}</p>
                             <button
                                 type="button"
                                 class="copy-value"
                                 @click="copyText(orderName)"
                                 >{{ orderName }}</button
                             >
-                            <p>{{ $t('user.free.completedOrderHint') }}</p>
+                            <p>{{ $t('user.pay.completedOrderHint') }}</p>
                             <p class="plan-success-fresh">
                                 {{ $t('user.info.expiryDate') }}:
                                 <strong>{{ user.expiryDate || '-' }}</strong>

@@ -162,14 +162,14 @@
                             <strong>{{ email }}</strong>
                         </p>
                         <div class="plan-success-meta">
-                            <p>{{ $t('user.free.completedOrderLabel') }}</p>
+                            <p>{{ $t('user.pay.completedOrderLabel') }}</p>
                             <button
                                 type="button"
                                 class="copy-value"
                                 @click="copyText(orderName)"
                                 >{{ orderName }}</button
                             >
-                            <p>{{ $t('user.free.completedOrderHint') }}</p>
+                            <p>{{ $t('user.pay.completedOrderHint') }}</p>
                         </div>
                         <div class="plan-success-steps">
                             <p class="plan-success-steps-title">
