@@ -12,10 +12,10 @@
             <div class="range-presets"><button v-for="preset in ['today', 'yesterday', 'week', 'month']" :key="preset" type="button" :aria-pressed="rangePreset === preset" @click="selectPreset(preset)">{{ $t('analytics.' + preset) }}</button></div>
             <el-date-picker v-model="selectedDates" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :start-placeholder="$t('analytics.startDate')" :end-placeholder="$t('analytics.endDate')" :aria-label="$t('analytics.selectRange')" :disabled-date="disableFuture" :clearable="false" @change="selectCustomRange" />
         </div>
-        <div v-if="loadError" class="notice error-notice" role="alert">{{ $t(overview ? 'analytics.refreshFailed' : 'analytics.loadFailed') }} <button type="button" @click="loadStats">{{ $t('analytics.retry') }}</button></div>
+        <div v-if="loadError" class="notice error-notice" role="alert">{{ $t(overview ? 'analytics.refreshFailed' : 'analytics.loadFailed') }} <button type="button" @click="loadStats">{{ $t('analytics.retry') }}</button><div>{{ $t('analytics.error_' + (errorReason === 'dateRange' && serverDate ? 'dateRangeKnown' : errorReason), { date: serverDate }) }}</div></div>
         <div v-if="missingBackend" class="notice warning-notice" role="status">{{ $t('analytics.backendRequired') }}</div>
         <template v-if="overview">
-            <p class="data-scope">{{ $t(actualSource === 'site' ? 'analytics.siteScope' : 'analytics.localScope') }} <span v-if="actualSource === 'site'">{{ $t('analytics.serverTimezone', { timezone: overview.timezone }) }}</span></p>
+            <p class="data-scope">{{ $t(actualSource === 'site' ? 'analytics.siteScope' : 'analytics.localScope') }} <span v-if="actualSource === 'site'">{{ $t('analytics.serverTimezone', { timezone: overview.timezone }) }} <span v-if="serverDate">{{ $t('analytics.serverCalendar', { date: serverDate }) }}</span></span></p>
             <div class="period-heading"><h2>{{ $t('analytics.visitOverview') }}</h2><span>{{ overview.start }} — {{ overview.end }}</span></div>
             <p class="comparison-note">{{ $t('analytics.comparedWith') }} {{ overview.previousStart }} — {{ overview.previousEnd }} <span v-if="actualSource === 'local'">· {{ $t('analytics.localRetention') }}</span></p>
             <div class="metric-grid">
@@ -69,15 +69,16 @@ import { analyticsOverview, triggerDailyReport } from '@/api/analytics'
 import { userTotal } from '@/api/user'
 import { planList } from '@/api/plan'
 import { readableBytes } from '@/utils/common'
-import { dateKey, rangeDates, presetRange, localOverview, normalizeVisits, isAnalyticsOverview, changePercent, distribution, peakHour, csvText, overviewCsvRows } from '@/utils/analytics'
+import { dateKey, rangeDates, presetRange, analyticsServerDate, analyticsErrorReason, localOverview, normalizeVisits, isAnalyticsOverview, changePercent, distribution, peakHour, csvText, overviewCsvRows } from '@/utils/analytics'
 import { getPlanDisplayName, formatPlanAmount, formatPlanTraffic } from '@/utils/planPresentation'
 
 export default {
     name: 'AnalyticsIndex',
     data() {
-        return { source: 'site', actualSource: 'site', selectedDates: presetRange('week'), rangePreset: 'week', overview: null, business: null, loading: false, sending: false, loadError: false, missingBackend: false, updatedAt: null, requestId: 0, disposed: false, controller: null }
+        return { source: 'site', actualSource: 'site', selectedDates: presetRange('week'), rangePreset: 'week', serverDate: '', overview: null, business: null, loading: false, sending: false, loadError: false, errorReason: 'network', missingBackend: false, updatedAt: null, requestId: 0, disposed: false, controller: null }
     },
     computed: {
+        referenceToday() { return this.source === 'site' && this.serverDate ? this.serverDate : dateKey() },
         visits() { return this.overview.visits },
         visitMetrics() {
             return ['totalPageViews', 'uniqueVisitors', 'newVisitors', 'returningVisitors'].map(key => {
@@ -105,10 +106,24 @@ export default {
     created() { this.loadStats() },
     beforeUnmount() { this.disposed = true; this.requestId++; this.controller?.abort() },
     methods: {
-        selectSource(source) { if (this.source === source) return; this.source = source; this.loadStats() },
-        selectPreset(preset) { this.rangePreset = preset; this.selectedDates = presetRange(preset); this.loadStats() },
+        selectSource(source) { if (this.source === source) return; this.source = source; if (this.rangePreset) this.selectedDates = presetRange(this.rangePreset, this.referenceToday); this.loadStats() },
+        selectPreset(preset) { this.rangePreset = preset; this.selectedDates = presetRange(preset, this.referenceToday); this.loadStats() },
         selectCustomRange() { this.rangePreset = ''; this.loadStats() },
-        disableFuture(date) { return dateKey(date) > dateKey() },
+        disableFuture(date) { return dateKey(date) > this.referenceToday },
+        async fetchSiteOverview(start, end, preset, signal) {
+            // Older servers ignore presets but include generatedAt. Realign once
+            // when their successful response reveals a different server date.
+            for (let attempt = 0; attempt < 2; attempt++) {
+                const result = await analyticsOverview(start, end, { preset, signal })
+                const today = analyticsServerDate(result?.data)
+                const expected = preset && today ? presetRange(preset, today) : [start, end]
+                if (result?.message === 'success' && result?.code === 200 && isAnalyticsOverview(result.data, ...expected)) return result.data
+                if (attempt === 0 && preset && today && (start !== expected[0] || end !== expected[1])) { [start, end] = expected; continue }
+                const error = new Error('Invalid analytics response')
+                error.code = 'ANALYTICS_INVALID_RESPONSE'
+                throw error
+            }
+        },
         async legacyBusiness(signal) {
             const results = await Promise.allSettled([userTotal({ silent: true, signal }), planList({ silent: true, signal })])
             const business = {}
@@ -119,12 +134,13 @@ export default {
             return business
         },
         async loadStats() {
-            if (!this.selectedDates || !rangeDates(...this.selectedDates).length || this.selectedDates[1] > dateKey()) { this.$message.error(this.$t('analytics.rangeLimit')); return }
+            const preset = this.source === 'site' ? this.rangePreset : ''
+            if (!this.selectedDates || !rangeDates(...this.selectedDates).length || (!preset && this.selectedDates[1] > this.referenceToday)) { this.$message.error(this.$t('analytics.rangeLimit')); return }
             this.controller?.abort()
             const controller = new AbortController()
             this.controller = controller
             const requestId = ++this.requestId
-            const [start, end] = this.selectedDates
+            let [start, end] = this.selectedDates
             const requestedSource = this.source
             this.loading = true
             this.loadError = false
@@ -132,9 +148,8 @@ export default {
                 let overview, business, actualSource = requestedSource, missingBackend = false
                 if (requestedSource === 'site') {
                     try {
-                        const result = await analyticsOverview(start, end, { signal: controller.signal })
-                        if (result?.message !== 'success' || result?.code !== 200 || !isAnalyticsOverview(result.data, start, end)) throw Error('Invalid analytics response')
-                        overview = { ...result.data, visits: normalizeVisits(result.data.visits), previous: normalizeVisits(result.data.previous) }
+                        const data = await this.fetchSiteOverview(start, end, preset, controller.signal)
+                        overview = { ...data, visits: normalizeVisits(data.visits), previous: normalizeVisits(data.previous) }
                         business = overview.business
                     } catch (error) {
                         if (![404, 405, 501].includes(error?.status || error?.response?.status)) throw error
@@ -142,14 +157,23 @@ export default {
                         missingBackend = true
                     }
                 }
-                if (actualSource === 'local') { overview = localOverview(start, end); business = await this.legacyBusiness(controller.signal) }
+                if (actualSource === 'local') { if (this.rangePreset) [start, end] = presetRange(this.rangePreset); overview = localOverview(start, end); business = await this.legacyBusiness(controller.signal) }
                 if (this.disposed || requestId !== this.requestId) return
                 this.overview = overview
+                if (actualSource === 'site') this.serverDate = analyticsServerDate(overview) || this.serverDate
+                this.selectedDates = [overview.start, overview.end]
                 this.business = business
                 this.actualSource = actualSource
                 this.missingBackend = missingBackend
                 this.updatedAt = Date.now()
-            } catch { if (!this.disposed && requestId === this.requestId) this.loadError = true }
+            } catch (error) {
+                if (!this.disposed && requestId === this.requestId) {
+                    const today = analyticsServerDate(error?.data || error?.response?.data)
+                    if (today) this.serverDate = today
+                    this.errorReason = analyticsErrorReason(error)
+                    this.loadError = true
+                }
+            }
             finally { if (!this.disposed && requestId === this.requestId) this.loading = false }
         },
         barHeight(value, maximum) { return Math.round(Math.min(1, Math.max(0, value / maximum)) * 130) },

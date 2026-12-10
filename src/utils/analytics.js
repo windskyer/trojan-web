@@ -26,6 +26,22 @@ export function presetRange(preset, today = dateKey()) {
     return [shiftDate(today, 1 - days), today]
 }
 
+export function analyticsServerDate(value) {
+    const date = value?.serverDate || (typeof value?.generatedAt === 'string' ? value.generatedAt.slice(0, 10) : null)
+    return rangeDates(date, date).length === 1 ? date : null
+}
+
+export function analyticsErrorReason(error) {
+    const status = error?.status || error?.response?.status
+    if (status === 401) return 'auth'
+    if (status === 403) return 'forbidden'
+    if (status === 400) return 'dateRange'
+    if (status >= 500) return 'server'
+    if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') return 'timeout'
+    if (error?.code === 'ANALYTICS_INVALID_RESPONSE') return 'invalidResponse'
+    return 'network'
+}
+
 export function count(value) {
     const number = Number(value)
     return Number.isFinite(number) && number >= 0 ? number : 0

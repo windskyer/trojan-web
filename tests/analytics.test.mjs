@@ -153,3 +153,61 @@ test('visit recording uses local dates, repairs partial caches and masks payment
     assert.equal(sent[0].path, '/pay/:email')
     assert.equal(storage['vs_2026-11-08'], undefined)
 })
+
+test('site-wide presets accept the server calendar and update the displayed date range', async () => {
+    const calls = []
+    const { page } = createPage({ analyticsOverview: async (start, end, config) => {
+        calls.push({ start, end, preset: config.preset })
+        const result = response('2026-12-03', '2026-12-09')
+        result.data.serverDate = '2026-12-09'
+        return result
+    } })
+    page.selectedDates = ['2026-12-04', '2026-12-10']
+    await page.loadStats()
+    assert.equal(calls[0].preset, 'week')
+    assert.equal(page.loadError, false)
+    assert.deepEqual(plain(page.selectedDates), ['2026-12-03', '2026-12-09'])
+    assert.equal(page.serverDate, '2026-12-09')
+    assert.equal(page.disableFuture(new Date(2026, 11, 10)), true)
+})
+
+test('older servers can realign a preset once using generatedAt without mistaking it for local time', async () => {
+    let calls = 0
+    const { page } = createPage({ analyticsOverview: async (start, end) => {
+        calls++
+        const result = response(start, end)
+        result.data.generatedAt = '2026-12-10T08:00:00+14:00'
+        return result
+    } })
+    page.selectedDates = ['2026-12-03', '2026-12-09']
+    await page.loadStats()
+    assert.equal(calls, 2)
+    assert.deepEqual(plain(page.selectedDates), ['2026-12-04', '2026-12-10'])
+    assert.equal(page.serverDate, '2026-12-10')
+    assert.equal(page.loadError, false)
+})
+
+test('custom ranges stay exact when the server rejects a future date and report the known server date', async () => {
+    const { page } = createPage({ analyticsOverview: async () => { throw { status: 400, data: { serverDate: '2025-01-06' } } } })
+    page.rangePreset = ''
+    await page.loadStats()
+    assert.equal(page.errorReason, 'dateRange')
+    assert.equal(page.serverDate, '2025-01-06')
+    assert.deepEqual(plain(page.selectedDates), ['2025-01-01', '2025-01-07'])
+    assert.equal(page.overview, null)
+})
+
+test('returning to local records restores the browser calendar instead of using the server date', async () => {
+    const { page } = createPage()
+    page.serverDate = '2025-01-06'
+    let chosen
+    page.loadStats = () => { chosen = plain(page.selectedDates) }
+    page.selectSource('local')
+    assert.deepEqual(chosen, plain(helpers.presetRange('week')))
+})
+
+test('analytics errors distinguish authentication, permissions, date, server and timeout failures', () => {
+    for (const [error, expected] of [[{ status: 401 }, 'auth'], [{ response: { status: 403 } }, 'forbidden'], [{ status: 400 }, 'dateRange'], [{ status: 500 }, 'server'], [{ code: 'ECONNABORTED' }, 'timeout'], [{ code: 'ANALYTICS_INVALID_RESPONSE' }, 'invalidResponse'], [new Error('offline'), 'network']]) assert.equal(helpers.analyticsErrorReason(error), expected)
+    assert.equal(helpers.analyticsServerDate({ generatedAt: '2026-12-09T22:00:00-05:00' }), '2026-12-09')
+    assert.equal(helpers.analyticsServerDate({ serverDate: '2026-02-30' }), null)
+})

@@ -9,5 +9,6 @@ export function triggerDailyReport(date, config = {}) {
 }
 
 export function analyticsOverview(start, end, config = {}) {
-  return request.get('/analytics/overview', { ...config, params: { start, end }, silent: true })
+  const { preset, ...requestConfig } = config
+  return request.get('/analytics/overview', { ...requestConfig, params: { start, end, ...(preset ? { preset } : {}) }, silent: true })
 }
