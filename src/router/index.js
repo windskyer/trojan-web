@@ -18,13 +18,14 @@ export const constantRoutes = [
         hidden: true
     },
     {
-        path: '/free',
+        path: '/',
+        alias: '/free',
         component: () => import('@/views/user/free'),
         hidden: true
     },
     {
         path: '/pay',
-        redirect: '/free',
+        redirect: '/',
         hidden: true
     },
     {
@@ -38,11 +39,11 @@ export const constantRoutes = [
         hidden: true
     },
     {
-        path: '/',
+        path: '/dashboard',
         component: Layout,
         children: [
             {
-                path: 'dashboard',
+                path: '',
                 name: 'Dashboard',
                 component: () => import('@/views/dashboard/index'),
                 meta: { title: 'dashboard', icon: 'dashboard', isAdmin: true }

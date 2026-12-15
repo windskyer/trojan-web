@@ -21,7 +21,7 @@
                 >
                     <el-menu-item
                         class="free-entry-item"
-                        index="/free"
+                        index="/"
                         @click="goFreePage"
                     >
                         <svg-icon
@@ -157,7 +157,7 @@ export default {
             window.open('https://t.me/trojan100', '_blank')
         },
         goFreePage() {
-            this.$router.push('/free')
+            this.$router.push('/')
         },
         openTelegramBot() {
             const startParam = encodeURIComponent(this.encodeStartValue('help'))

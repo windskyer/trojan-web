@@ -54,7 +54,7 @@
                     <el-button :loading="loading" type="primary" native-type="submit" class="login-submit">{{ $t('login') }}<span v-if="!loading" aria-hidden="true">→</span></el-button>
                     <p class="register-prompt">{{ $t('loginPage.noAccount') }} <router-link to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></p>
                     <div class="form-divider"><span>{{ $t('loginPage.or') }}</span></div>
-                    <router-link class="explore-link" to="/free"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
+                    <router-link class="explore-link" to="/"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
                 </el-form>
             </div>
         </section>

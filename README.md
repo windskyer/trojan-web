@@ -47,7 +47,7 @@ npm run build
 | 变量 | 必填 | 说明 |
 |------|------|------|
 | `VITE_API` | ✅ | 后端 API 地址，开发时代理目标（如 `http://localhost:8081`） |
-| `VITE_FREE_DOMAIN` | ❌ | 单个免费落地页专属域名，访问该域名时强制跳转 `/free` |
+| `VITE_FREE_DOMAIN` | ❌ | 单个免费落地页专属域名，访问该域名时默认展示首页落地页 `/`，保留公开入口 |
 | `VITE_FREE_DOMAINS` | ❌ | 多个免费落地页域名，逗号分隔（与 `VITE_FREE_DOMAIN` 合并生效） |
 
 **示例 `.env.local`：**
@@ -146,7 +146,7 @@ trojan-web/
 | `/analytics` | 访问统计 | 管理员 | 浏览量/访客/设备/浏览器/OS/来源/24h 分布/7日趋势，手动触发 TG 日报 |
 | `/user/info` | 个人信息 | 普通用户 | 查看自己的流量、到期时间、节点信息、订阅链接 |
 | `/plans` | 套餐（兼容入口） | 登录用户（含管理员） | 侧栏隐藏，保留旧链接访问；复用续费弹窗的套餐组件 |
-| `/free` | 免费落地页 | 公开 | 特定域名落地页，展示免费节点信息 |
+| `/`、`/free` | 首页落地页 | 公开 | 首页直接展示免费节点信息；`/free` 保留为兼容入口 |
 | `/pay/:emailB64` | 套餐支付 | 公开 | 扫码支付套餐 |
 | `/login` | 登录 | 公开 | 账号/邮箱 + 密码登录 |
 | `/register` | 注册 | 公开 | 邮箱验证码注册，成功后自动登录并进入个人中心 |
@@ -162,13 +162,13 @@ trojan-web/
 
 ```
 请求路由
-├── 是免费落地页专属域名？→ 强制跳转 /free
+├── 是免费落地页专属域名且访问非公开路由？→ 跳转首页 /
 ├── 是白名单路由？→ 直接放行
-│     白名单：/login /register /reset-password /404 /free /pay/*
+│     白名单：/ /login /register /reset-password /404 /free /pay /pay/*（/login 有 token 时继续验证）
 ├── 有 token？
 │   ├── 当前 token 尚未验证 → 调 loginUser API 验证（username === 'admin' 则为管理员）
 │   ├── 是管理员
-│   │   ├── 访问 /login 或 / → 跳转 /dashboard
+│   │   ├── 访问 /login → 跳转 /dashboard
 │   │   └── 其余 → 放行
 │   └── 是普通用户
 │       ├── 访问 /login → 跳转 /user/info
@@ -176,7 +176,6 @@ trojan-web/
 │       └── 其余 → 放行
 └── 无 token
     ├── 白名单路由 → 放行
-    ├── 访问 / → 跳转 /free
     └── 其余 → 跳转 /login
 ```
 

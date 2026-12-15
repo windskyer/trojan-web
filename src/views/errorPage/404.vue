@@ -19,7 +19,7 @@ export default {
     components: { BrandLogo },
     setup() { return { userStore: useUserStore() } },
     computed: {
-        homePath() { return this.userStore.token ? this.userStore.isAdmin ? '/dashboard' : '/user/info' : '/free' },
+        homePath() { return this.userStore.token ? this.userStore.isAdmin ? '/dashboard' : '/user/info' : '/' },
     },
 }
 </script>

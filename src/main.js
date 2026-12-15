@@ -22,11 +22,11 @@ import 'virtual:svg-icons-register';
 // ==================
 // 权限配置
 // ==================
-const whiteList = ['/login', '/register', '/404', '/free', '/pay', '/reset-password']
+const whiteList = ['/', '/login', '/register', '/404', '/free', '/pay', '/reset-password']
 const userHomePath = '/user/info'
 
 // ==================
-// 免费专属域名：默认进入 /free，保留登录和支付入口
+// 免费专属域名：默认进入首页，保留登录、注册和支付等公开入口
 // - VITE_FREE_DOMAIN: 单个域名（如 free.example.com）
 // - VITE_FREE_DOMAINS: 多个域名，逗号分隔（如 free.example.com,landing.example.com）
 // ==================
@@ -52,12 +52,9 @@ router.beforeEach(async (to, from, next) => {
 
   if (
     isFreeDomain &&
-    to.path !== '/login' &&
-    to.path !== '/free' &&
-    !isPayRoute &&
-    to.path !== '/404'
+    !isWhiteRoute
   ) {
-    return next('/free')
+    return next('/')
   }
 
   // Public pages should not be blocked by stale/invalid token checks.
@@ -86,7 +83,7 @@ router.beforeEach(async (to, from, next) => {
       return next()
     }
 
-    if (to.path === '/login' || to.path === '/') {
+    if (to.path === '/login') {
       return next({ path: '/dashboard' })
     }
 
@@ -94,9 +91,6 @@ router.beforeEach(async (to, from, next) => {
   } else {
     if (isWhiteRoute) {
       return next()
-    }
-    if (to.path === '/') {
-      return next('/free')
     }
     return next('/login')
   }

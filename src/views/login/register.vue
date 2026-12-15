@@ -36,7 +36,7 @@
                     </template>
                     <p class="register-prompt">{{ $t('registerPage.haveAccount') }} <router-link to="/login">{{ $t('login') }} <svg-icon icon-class="arrow-up-right" /></router-link></p>
                     <div class="form-divider"><span>{{ $t('loginPage.or') }}</span></div>
-                    <router-link class="explore-link" to="/free"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
+                    <router-link class="explore-link" to="/"><svg-icon icon-class="free" /><span>{{ $t('user.free.entry') }}</span><span aria-hidden="true">→</span></router-link>
                     <p v-if="codeSent" class="spam-note">{{ $t('registerPage.spamHint') }}</p>
                 </el-form>
             </div>

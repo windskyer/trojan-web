@@ -1,7 +1,7 @@
 <template>
     <main class="free-page">
         <header class="free-header page-width">
-            <router-link class="free-brand" to="/free"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <router-link class="free-brand" to="/"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
             <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></nav>
         </header>
         <div class="page-width free-content">
@@ -495,7 +495,7 @@ export default {
     watch: {
         pageTitle: {
             immediate: true,
-            handler(title) { if (this.$route.path === '/free') document.title = title },
+            handler(title) { if (['/', '/free'].includes(this.$route.path)) document.title = title },
         },
         planDialogVisible(newVal) {
             if (!newVal) {
