@@ -48,6 +48,7 @@ declare module 'vue' {
     ElTag: typeof import('element-plus/es')['ElTag']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     ElUpload: typeof import('element-plus/es')['ElUpload']
+    GiftStoreLink: typeof import('./src/components/GiftStoreLink.vue')['default']
     Hamburger: typeof import('./src/components/Hamburger/index.vue')['default']
     PlanOverview: typeof import('./src/components/PlanOverview/index.vue')['default']
     PlanPurchaseSummary: typeof import('./src/components/PlanPurchaseSummary/index.vue')['default']

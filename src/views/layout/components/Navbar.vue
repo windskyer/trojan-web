@@ -4,6 +4,8 @@
 
         <breadcrumb class="breadcrumb-container" />
 
+        <GiftStoreLink placement="workspace" />
+
         <div class="right-menu">
             <div>
                 <el-dropdown trigger="click" popper-class="workspace-menu">
@@ -392,6 +394,23 @@ export default {
         &:hover {
             background: rgba(0, 0, 0, .025)
         }
+    }
+
+    .gift-store {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    @media (max-width: 1050px) {
+        .gift-store {
+            left: auto;
+            right: 150px;
+            transform: translateY(-50%);
+            padding: 0 8px;
+        }
+        .gift-store :deep(span), .gift-store :deep(.svg-icon) { display: none; }
     }
 
     .breadcrumb-container {

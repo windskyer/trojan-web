@@ -2,6 +2,7 @@
     <main class="free-page">
         <header class="free-header page-width">
             <router-link class="free-brand" to="/"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <GiftStoreLink placement="home" />
             <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></nav>
         </header>
         <div class="page-width free-content">
@@ -242,7 +243,7 @@
                 </div>
             </section>
             <section class="help-banner"><div><h2>{{ $t('freePage.helpTitle') }}</h2><p>{{ $t('freePage.helpHint') }}</p></div><a :href="supportBotLink" target="_blank" rel="noopener noreferrer"><svg-icon icon-class="customer-service" /> {{ $t('sidebar.customerService') }} <svg-icon icon-class="arrow-up-right" /></a></section>
-            <footer class="free-footer"><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
+            <footer class="free-footer"><GiftStoreLink placement="home" /><span>{{ settingsStore.docTitle || 'PP' }} · {{ $t('loginPage.footer') }}</span><button type="button" @click="openTelegramChannel"><svg-icon icon-class="telegram" /> Telegram <svg-icon icon-class="arrow-up-right" /></button></footer>
         </div>
         <qr-code-dialog v-model="qrcodeVisible" :value="shareLink" @closed="shareLink = ''" />
 
@@ -1274,6 +1275,11 @@ export default {
 }
 /* Use the same theme tokens and card rhythm as the account workspace. */
 .page-width { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+.free-footer .gift-store { display: none; }
+@media (max-width: 900px) {
+    .free-header .gift-store { display: none; }
+    .free-footer .gift-store { display: inline-flex; flex-basis: 100%; justify-content: center; }
+}
 .free-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--el-border-color-light); }
 .free-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; }
 .free-header nav { display: flex; align-items: center; gap: 20px; font-size: 13px; }
