@@ -54,6 +54,7 @@ declare module 'vue' {
     PlanPurchaseSummary: typeof import('./src/components/PlanPurchaseSummary/index.vue')['default']
     PlanSelector: typeof import('./src/components/PlanSelector/index.vue')['default']
     PlanServiceNotice: typeof import('./src/components/PlanServiceNotice/index.vue')['default']
+    PublicShare: typeof import('./src/components/PublicShare.vue')['default']
     QrCodeCard: typeof import('./src/components/QrCodeCard/index.vue')['default']
     QrCodeDialog: typeof import('./src/components/QrCodeDialog/index.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

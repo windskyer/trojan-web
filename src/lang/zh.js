@@ -1,4 +1,12 @@
 export default {
+    publicShare: {
+        planMessage: '打开链接查看套餐价格、流量和有效期。',
+        site: '分享给好友', plan: '分享此套餐', scan: '扫码查看套餐', trial: '扫码免费体验',
+        copy: '复制文案和链接', save: '保存海报', native: '系统分享',
+        safe: '仅分享公开页面，不含账号、订阅地址或订单信息。',
+        copied: '文案和链接已复制。', manual: '请手动复制下方文案和链接。',
+        loading: '正在生成海报…', error: '海报生成失败，仍可分享链接。',
+    },
     qrCode: {
         title: '扫码导入',
         description: '使用代理客户端扫描二维码，导入节点或订阅。',

@@ -7,11 +7,8 @@
         </header>
         <div class="page-width free-content">
             <section class="free-hero">
-                <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
-                <a class="hero-connect" :aria-label="$t('freePage.start')" href="#free-access" @click.prevent="scrollToSection('free-access')">
-                    <span class="hero-connect-icon" aria-hidden="true"><brand-logo width="64" height="64" /></span>
-                    <span>{{ $t('freePage.noSignup') }} <span aria-hidden="true">↗</span></span>
-                </a>
+                <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a><PublicShare :brand="settingsStore.docTitle || 'PP'" /></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
+                <GiftStoreLink placement="hero" />
             </section>
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
             <section id="free-access" class="access-section">
@@ -258,6 +255,7 @@
             :close-on-press-escape="!planCodeSent && !planOrderCreated"
         >
             <div v-if="selectedPlan" class="plan-dialog-content">
+                <PublicShare v-if="!planOrderCreated" :brand="settingsStore.docTitle || 'PP'" :plan="selectedPlan.name" :label="getPlanLabel(selectedPlan)" />
                 <plan-purchase-summary v-if="!['success', 'paid'].includes(orderPollingState)" :plan="selectedPlan" :support-url="supportBotLink" :compact="planOrderCreated" />
                 <template v-if="!planOrderCreated">
                     <div class="plan-input-row">
@@ -494,6 +492,9 @@ export default {
         clearInterval(this.planResendTimer)
     },
     watch: {
+        '$route.query.plan'() {
+            this.openSharedPlan()
+        },
         pageTitle: {
             immediate: true,
             handler(title) { if (['/', '/free'].includes(this.$route.path)) document.title = title },
@@ -653,12 +654,20 @@ export default {
                     return
                 }
                 this.plans = Array.isArray(result.data) ? result.data : []
+                this.openSharedPlan()
             } catch (error) {
                 this.plans = []
                 this.plansError = true
             } finally {
                 this.plansLoading = false
             }
+        },
+
+        openSharedPlan() {
+            const name = this.$route?.query?.plan
+            if (!name || this.planDialogVisible || String(name).toLowerCase() === 'welcome') return
+            const plan = this.paidPlans.find(item => item.name === name)
+            if (plan) this.openPlanDialog(plan)
         },
 
         openPlanDialog(plan) {
@@ -1363,16 +1372,12 @@ export default {
 .free-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 24px; font-size: 11px; color: var(--el-text-color-secondary); }
 .free-footer button { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .free-page :is(button, a, summary, [role='button']):focus-visible { outline: 2px solid var(--el-color-primary); outline-offset: 3px; }
-.free-hero { display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; gap: 28px; padding: 28px; }
+.free-hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 27vw, 324px); align-items: center; gap: 28px; padding: 28px; }
 .hero-copy h1 { font-size: clamp(26px, 2.4vw, 30px); line-height: 1.5; margin-bottom: 12px; }
 .hero-copy > p { max-width: 720px; font-size: 15px; line-height: 1.8; }
 .hero-actions { margin: 20px 0 14px; font-size: 15px; gap: 22px; }
 .hero-actions .primary-link { min-height: 48px; box-sizing: border-box; padding: 12px 22px; }
 .hero-tags { font-size: 14px; }
-.hero-connect { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 18px 0; border-radius: 16px; color: var(--el-text-color-secondary); font-size: 12px; }
-.hero-connect-icon { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 28px; background: var(--el-fill-color-extra-light); }
-.hero-connect-icon img { width: 64px; height: 64px; }
-.hero-connect:hover { color: var(--el-color-primary); background: var(--el-fill-color-extra-light); }
 .quick-steps li { padding: 20px; gap: 14px; }
 .quick-steps li > span { font-size: 22px; line-height: 1.5; }
 .quick-steps strong { font-size: 16px; line-height: 1.7; }
@@ -1385,9 +1390,6 @@ export default {
     .free-hero, .trial-card, .tutorial-card, .account-panel, .nodes-details { padding: 18px; }
     .free-hero { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .hero-copy h1 { font-size: 26px; }
-    .hero-connect { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; padding: 8px 0; border-radius: 14px; }
-    .hero-connect-icon { width: 52px; height: 52px; }
-    .hero-connect-icon img { width: 36px; height: 36px; }
     .quick-steps { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
     .quick-steps p { margin-top: 3px; }
     .access-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }

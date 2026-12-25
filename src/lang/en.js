@@ -1,4 +1,12 @@
 export default {
+    publicShare: {
+        planMessage: 'View pricing, data allowance and duration for this plan.',
+        site: 'Share with friends', plan: 'Share this plan', scan: 'Scan to view this plan', trial: 'Scan for a free trial',
+        copy: 'Copy message and link', save: 'Save poster', native: 'System share',
+        safe: 'Only the public page is shared. Account, subscription and order details stay private.',
+        copied: 'Message and link copied.', manual: 'Copy the message and link below manually.',
+        loading: 'Creating poster…', error: 'Poster unavailable. You can still share the link.',
+    },
     qrCode: {
         title: 'Scan to import',
         description: 'Scan with your proxy client to import a node or subscription.',
