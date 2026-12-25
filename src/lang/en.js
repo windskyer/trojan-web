@@ -1,5 +1,12 @@
 export default {
     publicShare: {
+        trialTitle: 'Try a free proxy',
+        trialIntro: 'No signup needed. Follow the device guide.',
+        trialSteps: ['Scan with your phone camera.', 'Tap “Start free trial” to get a node.', 'Follow the guide to import it and connect.'],
+        planTitle: 'Proxy plan',
+        planSteps: ['Scan to open the plan page.', 'Check the price, data limit and duration.', 'See if the plan fits your device and usage.'],
+        savedScan: 'Or scan from Photos',
+        directVisit: 'Or visit the website',
         planMessage: 'View pricing, data allowance and duration for this plan.',
         site: 'Share with friends', plan: 'Share this plan', scan: 'Scan to view this plan', trial: 'Scan for a free trial',
         copy: 'Copy message and link', save: 'Save poster', native: 'System share',

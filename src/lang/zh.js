@@ -1,5 +1,12 @@
 export default {
     publicShare: {
+        trialTitle: '免费体验代理节点',
+        trialIntro: '无需注册，跟着设备教程就能连接。',
+        trialSteps: ['用手机相机扫码打开体验页', '点击“开始免费体验”获取节点', '按设备教程导入客户端，开启连接'],
+        planTitle: '代理节点套餐',
+        planSteps: ['用手机相机扫码打开套餐页', '查看价格、可用流量和有效期', '确认套餐适合你的设备和用量'],
+        savedScan: '也可从相册识别二维码',
+        directVisit: '也可以用浏览器访问',
         planMessage: '打开链接查看套餐价格、流量和有效期。',
         site: '分享给好友', plan: '分享此套餐', scan: '扫码查看套餐', trial: '扫码免费体验',
         copy: '复制文案和链接', save: '保存海报', native: '系统分享',
