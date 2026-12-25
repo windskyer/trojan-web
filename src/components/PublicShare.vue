@@ -1,5 +1,5 @@
 <template>
-    <el-button link type="primary" :icon="Share" aria-haspopup="dialog" @click="open">{{ heading }}</el-button>
+    <el-button :class="{ 'site-share': !plan }" :aria-label="heading" :title="heading" link type="primary" :icon="Share" aria-haspopup="dialog" @click="open">{{ heading }}</el-button>
     <el-dialog v-model="visible" append-to-body align-center :title="heading" width="min(420px, 94vw)">
         <div class="public-share">
             <img v-if="poster" :src="poster" :alt="title + ' · ' + caption" />
@@ -108,6 +108,11 @@ function drawPoster(qr) {
 </script>
 
 <style scoped>
+.site-share { margin-left: auto; min-height: 32px; vertical-align: middle; }
+@media (max-width: 768px) {
+    .site-share { min-width: 32px; font-size: 18px; }
+    .site-share :deep(> span) { display: none; }
+}
 .public-share { text-align: center; }
 .public-share img { display: block; width: min(100%, 280px, 44vh); margin: 0 auto 16px; border-radius: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

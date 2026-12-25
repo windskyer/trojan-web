@@ -7,6 +7,7 @@
         <GiftStoreLink placement="workspace" />
 
         <div class="right-menu">
+            <HeaderShare />
             <div>
                 <el-dropdown trigger="click" popper-class="workspace-menu">
                     <el-button class="settings-trigger" :aria-label="$t('navbar.setting')" :icon="ArrowDown" link />
@@ -406,11 +407,16 @@ export default {
     @media (max-width: 1050px) {
         .gift-store {
             left: auto;
-            right: 150px;
+            right: 260px;
             transform: translateY(-50%);
             padding: 0 8px;
         }
         .gift-store :deep(span), .gift-store :deep(.svg-icon) { display: none; }
+    }
+
+    @media (max-width: 768px) {
+        .gift-store { right: 140px; }
+        .breadcrumb-container { max-width: calc(100% - 240px); overflow: hidden; }
     }
 
     .breadcrumb-container {
@@ -432,6 +438,8 @@ export default {
             vertical-align: middle;
             margin-left: 10px;
             padding: 0 15px;
+
+            @media (max-width: 768px) { margin-left: 4px; padding: 0 6px; }
             cursor: pointer;
 
             &:hover::after {

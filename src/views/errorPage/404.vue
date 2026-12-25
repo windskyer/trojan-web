@@ -1,6 +1,10 @@
 <template>
     <main class="not-found-page">
         <section class="not-found-card">
+            <header class="share-header">
+                <GiftStoreLink placement="home" class="header-gift" />
+                <HeaderShare />
+            </header>
             <brand-logo alt="" width="64" height="64" />
             <p class="error-code" aria-hidden="true">404</p>
             <h1>{{ $t('errorPage.title') }}</h1>
@@ -25,6 +29,7 @@ export default {
 </script>
 
 <style scoped>
+.share-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .not-found-page {
     min-height: 100vh;
     min-height: 100dvh;

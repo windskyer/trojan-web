@@ -1,6 +1,10 @@
 <template>
     <div class="pay-page">
         <div class="pay-container">
+            <header class="share-header">
+                <GiftStoreLink placement="home" class="header-gift" />
+                <HeaderShare />
+            </header>
             <div class="card">
                 <h2><svg-icon icon-class="credit-card" /> <span class="page-title-text">{{ $t('user.free.planListTitle') }}</span></h2>
                 <div class="divider"></div>
@@ -584,6 +588,7 @@ export default {
 </script>
 
 <style scoped>
+.share-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .plan-dialog.el-dialog {
     max-width: calc(100vw - 32px);
     box-sizing: border-box;

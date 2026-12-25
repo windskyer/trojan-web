@@ -38,6 +38,10 @@ a.gift-store {
     white-space: nowrap;
     text-decoration: none;
 }
+@media (max-width: 900px) {
+    .header-gift { min-width: 32px; justify-content: center; }
+    .header-gift > span, .header-gift > .svg-icon { display: none; }
+}
 .gift-store .el-icon { font-size: 16px; }
 .gift-store:not(.gift-card):hover span { text-decoration: underline; text-underline-offset: 3px; }
 a.gift-card {

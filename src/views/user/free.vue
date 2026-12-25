@@ -2,12 +2,14 @@
     <main class="free-page">
         <header class="free-header page-width">
             <router-link class="free-brand" to="/"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
-            <GiftStoreLink placement="home" />
-            <nav :aria-label="$t('freePage.navigation')"><button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></nav>
+            <GiftStoreLink placement="home" class="header-gift" />
+            <nav :aria-label="$t('freePage.navigation')">
+                <HeaderShare />
+                <button type="button" class="language-button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button><router-link to="/login">{{ $t('login') }}</router-link><router-link class="nav-register" to="/register">{{ $t('register') }} <svg-icon icon-class="arrow-up-right" /></router-link></nav>
         </header>
         <div class="page-width free-content">
             <section class="free-hero">
-                <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a><PublicShare :brand="settingsStore.docTitle || 'PP'" /></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
+                <div class="hero-copy"><h1>{{ $t('freePage.headline') }} <span>{{ $t('freePage.headlineAccent') }}</span></h1><p>{{ $t('freePage.description') }}</p><div class="hero-actions"><a class="primary-link" href="#free-access" @click.prevent="scrollToSection('free-access')">{{ $t('freePage.start') }} <span aria-hidden="true">→</span></a><a class="secondary-link" href="#free-plans" @click.prevent="scrollToSection('free-plans')">{{ $t('freePage.viewPlans') }}</a></div><div class="hero-tags"><span>✓ {{ $t('freePage.noSignup') }}</span><span>✓ iOS / Windows / Android</span></div></div>
                 <GiftStoreLink placement="hero" />
             </section>
             <ol class="quick-steps"><li><span>01</span><div><strong>{{ $t('freePage.stepOne') }}</strong><p>{{ $t('freePage.stepOneHint') }}</p></div></li><li><span>02</span><div><strong>{{ $t('freePage.stepTwo') }}</strong><p>{{ $t('freePage.stepTwoHint') }}</p></div></li><li><span>03</span><div><strong>{{ $t('freePage.stepThree') }}</strong><p>{{ $t('freePage.stepThreeHint') }}</p></div></li></ol>
@@ -1286,7 +1288,6 @@ export default {
 .page-width { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
 .free-footer .gift-store { display: none; }
 @media (max-width: 900px) {
-    .free-header .gift-store { display: none; }
     .free-footer .gift-store { display: inline-flex; flex-basis: 100%; justify-content: center; }
 }
 .free-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--el-border-color-light); }
@@ -1384,7 +1385,8 @@ export default {
 .quick-steps p { font-size: 14px; }
 @media (max-width: 768px) {
     .page-width { width: calc(100% - 32px); }
-    .free-header nav { gap: 12px; }
+    .free-header { gap: 6px; flex-wrap: wrap; }
+    .free-header nav { gap: 8px; margin-left: auto; }
     .free-brand { font-size: 17px; }
     .free-content { padding-top: 16px; }
     .free-hero, .trial-card, .tutorial-card, .account-panel, .nodes-details { padding: 18px; }

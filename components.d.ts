@@ -50,6 +50,7 @@ declare module 'vue' {
     ElUpload: typeof import('element-plus/es')['ElUpload']
     GiftStoreLink: typeof import('./src/components/GiftStoreLink.vue')['default']
     Hamburger: typeof import('./src/components/Hamburger/index.vue')['default']
+    HeaderShare: typeof import('./src/components/HeaderShare.vue')['default']
     PlanOverview: typeof import('./src/components/PlanOverview/index.vue')['default']
     PlanPurchaseSummary: typeof import('./src/components/PlanPurchaseSummary/index.vue')['default']
     PlanSelector: typeof import('./src/components/PlanSelector/index.vue')['default']

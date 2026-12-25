@@ -5,6 +5,8 @@
                 <brand-logo alt="" width="36" height="36" />
                 <span>{{ title || 'PP' }}</span>
             </router-link>
+            <GiftStoreLink placement="home" class="header-gift" />
+            <HeaderShare />
             <button class="language-button" type="button" @click="toggleLanguage">
                 {{ $i18n.locale === 'zh' ? 'English' : '中文' }}
             </button>

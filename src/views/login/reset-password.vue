@@ -1,6 +1,9 @@
 <template>
     <main class="login-page reset-page">
-        <header class="login-header"><router-link class="brand" to="/login"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link><router-link class="back-link" to="/login">← {{ $t('recovery.backToLogin') }}</router-link></header>
+        <header class="login-header"><router-link class="brand" to="/login"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <GiftStoreLink placement="home" class="header-gift" />
+            <HeaderShare />
+            <router-link class="back-link" to="/login">← {{ $t('recovery.backToLogin') }}</router-link></header>
         <section class="reset-card">
             <div class="reset-icon" aria-hidden="true"><svg-icon icon-class="password" /></div>
             <div class="form-heading"><span class="section-label">ACCOUNT RECOVERY</span><h1>{{ $t('resetPassword.title') }}</h1><p>{{ $t('resetPassword.subtitle') }}</p></div>

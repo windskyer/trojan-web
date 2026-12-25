@@ -9,6 +9,11 @@
     flex-direction: column;
 }
 .login-header, .login-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.login-header { flex-wrap: wrap; }
+.login-header .header-gift { margin-left: auto; }
+@media (max-width: 768px) {
+    .login-header { gap: 8px; }
+}
 .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 23px; font-weight: 750; letter-spacing: -.6px; }
 .brand img { border-radius: 10px; }
 .language-button, .login-footer button, .text-button, .password-toggle { border: 0; background: transparent; cursor: pointer; font: inherit; }

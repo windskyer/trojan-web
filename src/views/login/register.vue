@@ -2,6 +2,8 @@
     <main class="login-page register-page">
         <header class="login-header">
             <router-link to="/login" class="brand"><brand-logo alt="" width="36" height="36" /><span>{{ settingsStore.docTitle || 'PP' }}</span></router-link>
+            <GiftStoreLink placement="home" class="header-gift" />
+            <HeaderShare />
             <button class="language-button" type="button" @click="toggleLanguage">{{ $i18n.locale === 'zh' ? 'English' : '中文' }}</button>
         </header>
         <section class="login-layout">
